@@ -1,0 +1,45 @@
+# Python bytecode and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Test and coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local machine and editor files
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Generated datasets, extraction results, and reports
+/compressed_final_photos*/
+/output_json*/
+/reports/
+*.log
+
+# Local dataset downloads, ID card inputs, annotations, and answer keys
+/samples/
+
+# Only the six plain backgrounds are versioned
+*.[aA][vV][iI][fF]
+*.[bB][mM][pP]
+*.[gG][iI][fF]
+*.[hH][eE][iI][cC]
+*.[hH][eE][iI][fF]
+*.[jJ][pP][eE][gG]
+*.[jJ][pP][gG]
+*.[pP][nN][gG]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[wW][eE][bB][pP]
+!/sample_backgrounds/Counter.jpeg
+!/sample_backgrounds/WoodTable.jpg
+!/sample_backgrounds/floor.jpeg
+!/sample_backgrounds/marbleCounter.jpg
+!/sample_backgrounds/redFabric.jpg
+!/sample_backgrounds/woodSlab.jpg
