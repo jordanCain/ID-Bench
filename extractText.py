@@ -18,7 +18,7 @@ import httpx
 
 LOGGER = logging.getLogger(__name__)
 SUPPORTED_IMAGE_EXTENSIONS = {".bmp", ".gif", ".jpeg", ".jpg", ".png", ".webp"}
-DEFAULT_OLLAMA_HOST = "http://10.0.0.131:11434"
+DEFAULT_OLLAMA_HOST = "http://127.0.0.1:11434"
 DEFAULT_INPUT_DIR = Path("compressed_final_photos")
 DEFAULT_OUTPUT_DIR = Path("output_json_no_thinking")
 DEFAULT_MODEL_NAME = "gemma4:12b"
@@ -367,7 +367,7 @@ def extract_text_from_images(
         chat_client = ollama_client.chat
         LOGGER.info(
             "Using Ollama endpoint %s",
-            ollama_host or os.getenv("OLLAMA_HOST") or "http://127.0.0.1:11434",
+            ollama_host or os.getenv("OLLAMA_HOST") or DEFAULT_OLLAMA_HOST,
         )
 
     pending_jobs: list[tuple[Path, Path]] = []
@@ -547,8 +547,8 @@ def _build_argument_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--ollama-host",
-        default=os.getenv("OLLAMA_HOST", DEFAULT_OLLAMA_HOST),
-        help="Ollama server URL (also configurable with OLLAMA_HOST)",
+        default=os.getenv("OLLAMA_HOST") or DEFAULT_OLLAMA_HOST,
+        help=f"Ollama server URL (default: {DEFAULT_OLLAMA_HOST}, or set OLLAMA_HOST)",
     )
     thinking = parser.add_mutually_exclusive_group()
     thinking.add_argument(

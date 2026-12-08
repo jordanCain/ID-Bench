@@ -9,11 +9,15 @@ This project creates realistic images of sample ID cards, sends those images to 
 - The Ollama and HTTPX Python packages and a reachable Ollama server for extraction
 - Local synthetic card images for generation, plus local answer keys and annotations for scoring
 
-Install Pillow before generating test images.
+Create and activate a virtual environment from the repository root, then install Pillow.
 
 ```bash
-python3 -m pip install Pillow
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install Pillow
 ```
+
+Run `source .venv/bin/activate` again when you open a new terminal for this repository.
 
 The six plain photos under `sample_backgrounds/` are the only images tracked in Git. Keep dataset archives, ID images, annotations, answer keys, generated images, and reports in the local paths listed in [`.gitignore`](.gitignore).
 
@@ -79,9 +83,9 @@ The default crop is 4:3 for landscape images and 3:4 for portrait images. The st
 
 ## 4. Extract fields with Ollama
 
-Install the Python client and its HTTP dependency with `python3 -m pip install ollama httpx`.
+With the virtual environment active, install the Python client and its HTTP dependency with `python -m pip install ollama httpx`.
 
-Make sure the Ollama server is running and has the model you want to use. The script defaults to the Ollama host configured by `OLLAMA_HOST`, or a host address set in `extractText.py`. You can pass `--ollama-host` to use a different server.
+Start Ollama and run `ollama pull gemma4:12b` if you haven't downloaded the example model. The script connects to `http://127.0.0.1:11434` by default. Set `OLLAMA_HOST` for a different server or pass `--ollama-host` to override it for one run.
 
 For example, process the mobile-framed images:
 

@@ -1,4 +1,5 @@
 import json
+import os
 import threading
 import tempfile
 import time
@@ -738,6 +739,30 @@ class ExtractionWorkflowTests(unittest.TestCase):
                 summary.processed,
                 [output_dir / "arizona/counter/flat/selected.json"],
             )
+
+    def test_cli_ollama_host_defaults_and_overrides(self) -> None:
+        cases = (
+            ({}, [], "http://127.0.0.1:11434"),
+            ({"OLLAMA_HOST": ""}, [], "http://127.0.0.1:11434"),
+            ({"OLLAMA_HOST": "http://ollama.example:11434"}, [], "http://ollama.example:11434"),
+            (
+                {"OLLAMA_HOST": "http://ollama.example:11434"},
+                ["--ollama-host", "http://other.example:11434"],
+                "http://other.example:11434",
+            ),
+        )
+        for environment, arguments, expected_host in cases:
+            with (
+                self.subTest(environment=environment, arguments=arguments),
+                patch.dict(os.environ, environment, clear=True),
+                patch("extractText.logging.basicConfig"),
+                patch(
+                    "extractText.extract_text_from_images",
+                    return_value=extractText.ExtractionSummary(),
+                ) as extract,
+            ):
+                self.assertEqual(extractText.main(arguments), 0)
+                self.assertEqual(extract.call_args.kwargs["ollama_host"], expected_host)
 
     def test_uses_explicit_remote_ollama_host(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
