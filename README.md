@@ -2,6 +2,10 @@
 
 This project creates realistic images of sample ID cards, sends those images to an Ollama model for structured text extraction, and can compare the extracted fields with local answer keys.
 
+Explore aggregate results, accuracy breakdowns, and a sample input on the [ID Bench site](https://jordancain.github.io/ID-Bench/).
+
+GitHub Pages publishes the site automatically from `docs/` on `main`.
+
 ## Requirements
 
 - Python 3.10 or newer
@@ -130,12 +134,50 @@ python3 evaluate_extractions.py \
 
 If you extracted the dataset elsewhere, point `--annotations-root` at the directory containing the state-code folders. The report includes field, whole-record, and weighted accuracy, extraction coverage, and data-quality issues. See [`evaluate_extractions.py`](evaluate_extractions.py) for the field visibility rules and scoring weights. Git ignores reports and extraction outputs.
 
+## 6. Compare extraction runs
+
+To generate a paired report for two result folders using the same images, answer keys, annotations, and scoring rules, run:
+
+```bash
+python3 util/compare_extraction_runs.py \
+  --images compressed_final_photos_mobile \
+  --e2b-results output_json_mobile_e2b_mlx \
+  --twelveb-results output_json_mobile_mlx_workers2_ctx4096 \
+  --keys-root samples/answer_keys \
+  --annotations-root samples/idnet \
+  --report reports/gemma4/comparisons/e2b_vs_12b.html \
+  --e2b-label 'Gemma 4 E2B MLX' \
+  --twelveb-label 'Gemma 4 12B MLX'
+```
+
+The comparison report summarizes paired field, whole-record, and weighted accuracy, field wins, and results by state, background, and preset. It also lets you inspect both extracted values for each photo.
+
+To compare the E4B, E2B, and 12B runs together, use:
+
+```bash
+python3 util/compare_three_extraction_runs.py \
+  --images compressed_final_photos_mobile \
+  --e4b-results output_json_mobile_e4b_mlx \
+  --e2b-results output_json_mobile_gemma4_e2b_mlx_2026-09-30 \
+  --twelveb-results output_json_mobile_mlx_workers2_ctx4096 \
+  --keys-root samples/answer_keys \
+  --annotations-root samples/idnet \
+  --report reports/gemma4/comparisons/e4b_e2b_12b.html \
+  --e4b-label 'Gemma 4 E4B MLX' \
+  --e2b-label 'Gemma 4 E2B MLX' \
+  --twelveb-label 'Gemma 4 12B MLX'
+```
+
+The three-run report uses one shared set of images, answer keys, annotations, and scoring rules. It compares each run's coverage, field and weighted accuracy, perfect records, pairwise field wins, and results by state, background, and preset. It also supports photo-level inspection across all three runs.
+
 ## Project files
 
 - `overlap.py` — creates composite images from card photos and backgrounds.
 - `crop_for_mobile.py` — center-crops composites for mobile camera framing.
 - `extractText.py` — sends images to Ollama and saves structured JSON results.
 - `evaluate_extractions.py` — compares results with answer keys and writes an HTML report.
+- `util/compare_extraction_runs.py` — compares two result folders on the same images and scoring inputs.
+- `util/compare_three_extraction_runs.py` — compares the E4B, E2B, and 12B result folders in one report.
 - `extraction_run_logs/summaries/` — notes summarizing prior extraction runs.
 - `tests/` — automated tests for image generation, cropping, extraction, and evaluation.
 
