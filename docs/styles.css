@@ -14,7 +14,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
 a { color: var(--link); text-underline-offset: .17em; }
-a:focus-visible, select:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+a:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 section[id] { scroll-margin-top: 1rem; }
 .shell { width: min(52rem, calc(100% - 3rem)); margin-inline: auto; }
 .skip-link { position: absolute; top: -5rem; left: 1rem; padding: .4rem .65rem; background: #fff; }
@@ -30,7 +30,8 @@ main { padding-block: 2.5rem 3rem; }
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; align-items: start; gap: 1.5rem; }
 .intro p { margin: .75rem 0 0; max-width: 44rem; }
 .input-example { margin: 0; max-width: 14rem; }
-.input-example img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+.input-example > a { display: inline-block; font-size: .875rem; }
+.input-example img { display: block; width: 9rem; max-width: 100%; height: auto; margin-bottom: .25rem; border: 1px solid var(--rule); }
 .input-example figcaption { margin-top: .35rem; color: var(--muted); font-size: .875rem; }
 .metadata { margin: .4rem 0 0; color: var(--muted); font-size: .9rem; }
 h1, h2 { line-height: 1.25; margin: 0; }
@@ -65,6 +66,14 @@ tbody th { font-weight: 550; }
 .method-list div { margin-bottom: .5rem; }
 .method-list dt { font-weight: 600; }
 .method-list dd { margin: .12rem 0 0; }
+
+.sample-dialog { width: min(44rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 1rem; border: 1px solid var(--rule); }
+.sample-dialog::backdrop { background: rgb(17 24 32 / 72%); }
+.sample-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.sample-dialog-heading h2 { font-size: 1.05rem; }
+.sample-dialog button { padding: .3rem .65rem; font: inherit; color: var(--text); background: var(--table-header); border: 1px solid #8d98a3; border-radius: .2rem; cursor: pointer; }
+.sample-dialog img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 9rem); margin-inline: auto; }
+.sample-original { display: inline-block; margin-top: .55rem; font-size: .875rem; }
 
 @media (max-width: 39rem) {
   .intro { grid-template-columns: 1fr; gap: 1rem; }

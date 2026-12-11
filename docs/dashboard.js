@@ -101,3 +101,14 @@ groupPicker.addEventListener('change', () => showBreakdown(groupPicker.value));
 showResults();
 addModelHeadings();
 showBreakdown(groupPicker.value);
+
+const sampleDialog = document.getElementById('sample-dialog');
+if (typeof sampleDialog.showModal === 'function') {
+  const sampleLink = document.getElementById('sample-link');
+  sampleLink.setAttribute('aria-haspopup', 'dialog');
+  sampleLink.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    sampleDialog.showModal();
+  });
+}

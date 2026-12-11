@@ -27,8 +27,11 @@
         <p>ID Bench measures how accurately models extract structured fields from synthetic ID images. The evaluator accepts outputs that match the extraction schema, and the included runner supports compatible Ollama vision models.</p>
       </div>
       <figure class="input-example">
-        <img src="./synthetic-id-example.webp" width="768" height="513" alt="A synthetic ID card tilted on a wooden tabletop">
-        <figcaption>Benchmark composite before mobile cropping. <a href="https://zenodo.org/records/13852757">IDNet source</a></figcaption>
+        <a id="sample-link" href="./synthetic-id-full.jpg">
+          <img src="./synthetic-id-example.webp" width="576" height="768" alt="Synthetic South Dakota ID card tilted on a floor">
+          <span>View full-size image</span>
+        </a>
+        <figcaption>Benchmark composite before mobile cropping. <a href="https://zenodo.org/records/13852734">IDNet source</a></figcaption>
       </figure>
     </div>
 
@@ -83,5 +86,13 @@
       <a href="https://github.com/jordanCain/ID-Bench#readme">Reproduction steps</a>
     </section>
   </main>
+  <dialog class="sample-dialog" id="sample-dialog" aria-labelledby="sample-dialog-title">
+    <div class="sample-dialog-heading">
+      <h2 id="sample-dialog-title">South Dakota benchmark sample</h2>
+      <form method="dialog"><button type="submit" autofocus>Close</button></form>
+    </div>
+    <img src="./synthetic-id-full.jpg" width="1920" height="2560" loading="lazy" alt="Synthetic South Dakota ID card tilted on a floor">
+    <a class="sample-original" href="./synthetic-id-full.jpg" target="_blank" rel="noopener">Open image at original size</a>
+  </dialog>
 </body>
 </html>
