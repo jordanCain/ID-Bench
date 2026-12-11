@@ -18,6 +18,7 @@ htmlcov/
 
 # Generated datasets, extraction results, and reports
 /compressed_final_photos*/
+/docs/compressed_final_photos_mobile/
 /output_json*/
 /reports/
 *.log

@@ -27,12 +27,14 @@ section[id] { scroll-margin-top: 1rem; }
 .brand:hover { text-decoration: underline; }
 
 main { padding-block: 2.5rem 3rem; }
-.intro { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; align-items: start; gap: 1.5rem; }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; align-items: start; gap: 1.5rem; }
 .intro p { margin: .75rem 0 0; max-width: 44rem; }
-.input-example { margin: 0; max-width: 14rem; }
-.input-example > a { display: inline-block; font-size: .875rem; }
-.input-example img { display: block; width: 9rem; max-width: 100%; height: auto; margin-bottom: .25rem; border: 1px solid var(--rule); }
-.input-example figcaption { margin-top: .35rem; color: var(--muted); font-size: .875rem; }
+.sample-link { color: var(--text); text-decoration: none; }
+.input-example { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; gap: .8rem; margin: 0; }
+.input-example img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+.input-example figcaption { font-size: .875rem; }
+.sample-label { display: block; margin-bottom: .15rem; font-weight: 600; }
+.sample-action { color: var(--link); text-decoration: underline; text-underline-offset: .17em; }
 .metadata { margin: .4rem 0 0; color: var(--muted); font-size: .9rem; }
 h1, h2 { line-height: 1.25; margin: 0; }
 h1 { font-size: clamp(1.65rem, 4vw, 2.15rem); font-weight: 650; letter-spacing: -.025em; }
@@ -67,7 +69,7 @@ tbody th { font-weight: 550; }
 .method-list dt { font-weight: 600; }
 .method-list dd { margin: .12rem 0 0; }
 
-.sample-dialog { width: min(44rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 1rem; border: 1px solid var(--rule); }
+.sample-dialog { width: min(36rem, calc(100% - 2rem), max(18rem, 68dvh)); max-height: calc(100dvh - 2rem); padding: 1rem; border: 1px solid var(--rule); }
 .sample-dialog::backdrop { background: rgb(17 24 32 / 72%); }
 .sample-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
 .sample-dialog-heading h2 { font-size: 1.05rem; }
@@ -77,6 +79,8 @@ tbody th { font-weight: 550; }
 
 @media (max-width: 39rem) {
   .intro { grid-template-columns: 1fr; gap: 1rem; }
+  .sample-link { justify-self: start; }
+  .input-example { grid-template-columns: 5rem minmax(0, 1fr); }
 }
 
 @media (max-width: 34rem) {

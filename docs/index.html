@@ -24,15 +24,17 @@
     <div class="intro">
       <div>
         <h1>ID extraction benchmark</h1>
-        <p>ID Bench measures how accurately models extract structured fields from synthetic ID images. The evaluator accepts outputs that match the extraction schema, and the included runner supports compatible Ollama vision models.</p>
+        <p>Compare how accurately models extract structured fields from synthetic ID images.</p>
       </div>
-      <figure class="input-example">
-        <a id="sample-link" href="./synthetic-id-full.jpg">
-          <img src="./synthetic-id-example.webp" width="576" height="768" alt="Synthetic South Dakota ID card tilted on a floor">
-          <span>View full-size image</span>
-        </a>
-        <figcaption>Benchmark composite before mobile cropping. <a href="https://zenodo.org/records/13852734">IDNet source</a></figcaption>
-      </figure>
+      <a class="sample-link" id="sample-link" href="./synthetic-id-full.jpg" aria-label="View the mobile-cropped sample at full size">
+        <figure class="input-example">
+          <img src="./synthetic-id-example.webp" width="432" height="576" alt="Synthetic South Dakota ID card tilted on a floor">
+          <figcaption>
+            <span class="sample-label">Mobile-cropped sample</span>
+            <span class="sample-action">View full size</span>
+          </figcaption>
+        </figure>
+      </a>
     </div>
 
     <section id="results" aria-labelledby="results-title">
@@ -79,8 +81,8 @@
     <section id="method" aria-labelledby="method-title">
       <h2 id="method-title">Method</h2>
       <dl class="method-list">
-        <div><dt>Image set</dt><dd>The current comparison uses 3,000 mobile-cropped images from 100 synthetic IDNet cards rendered on six backgrounds with five presets.</dd></div>
-        <div><dt>Extraction</dt><dd>Gemma 4 12B, E4B, and E2B ran through Ollama with MLX and returned 3,000 valid extractions each.</dd></div>
+        <div><dt>Image set</dt><dd>The current comparison uses 3,000 mobile-cropped images from 100 synthetic IDNet cards rendered on six backgrounds with five presets. <a href="https://zenodo.org/records/13852734">Source of the South Dakota sample</a>.</dd></div>
+        <div><dt>Extraction</dt><dd>The evaluator accepts outputs from any model that matches the extraction schema. In this comparison, Gemma 4 12B, E4B, and E2B ran through Ollama with MLX and returned 3,000 valid extractions each.</dd></div>
         <div><dt>Scoring</dt><dd>The evaluator compares up to 12 of the 15 requested fields with reviewed answer keys, using IDNet annotations to determine which fields are eligible. Name, date of birth, expiration date, and height count triple in the weighted score.</dd></div>
       </dl>
       <a href="https://github.com/jordanCain/ID-Bench#readme">Reproduction steps</a>
@@ -91,7 +93,7 @@
       <h2 id="sample-dialog-title">South Dakota benchmark sample</h2>
       <form method="dialog"><button type="submit" autofocus>Close</button></form>
     </div>
-    <img src="./synthetic-id-full.jpg" width="1920" height="2560" loading="lazy" alt="Synthetic South Dakota ID card tilted on a floor">
+    <img src="./synthetic-id-full.jpg" width="1728" height="2304" loading="lazy" alt="Synthetic South Dakota ID card tilted on a floor">
     <a class="sample-original" href="./synthetic-id-full.jpg" target="_blank" rel="noopener">Open image at original size</a>
   </dialog>
 </body>
