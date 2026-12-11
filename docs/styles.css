@@ -27,7 +27,11 @@ section[id] { scroll-margin-top: 1rem; }
 .brand:hover { text-decoration: underline; }
 
 main { padding-block: 2.5rem 3rem; }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; align-items: start; gap: 1.5rem; }
 .intro p { margin: .75rem 0 0; max-width: 44rem; }
+.input-example { margin: 0; max-width: 14rem; }
+.input-example img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+.input-example figcaption { margin-top: .35rem; color: var(--muted); font-size: .875rem; }
 .metadata { margin: .4rem 0 0; color: var(--muted); font-size: .9rem; }
 h1, h2 { line-height: 1.25; margin: 0; }
 h1 { font-size: clamp(1.65rem, 4vw, 2.15rem); font-weight: 650; letter-spacing: -.025em; }
@@ -61,6 +65,10 @@ tbody th { font-weight: 550; }
 .method-list div { margin-bottom: .5rem; }
 .method-list dt { font-weight: 600; }
 .method-list dd { margin: .12rem 0 0; }
+
+@media (max-width: 39rem) {
+  .intro { grid-template-columns: 1fr; gap: 1rem; }
+}
 
 @media (max-width: 34rem) {
   .shell { width: calc(100% - 2rem); }

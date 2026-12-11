@@ -25,7 +25,7 @@ htmlcov/
 # Local dataset downloads, ID card inputs, annotations, and answer keys
 /samples/
 
-# Only the six plain backgrounds are versioned
+# Image assets are ignored by default
 *.[aA][vV][iI][fF]
 *.[bB][mM][pP]
 *.[gG][iI][fF]
@@ -43,3 +43,4 @@ htmlcov/
 !/sample_backgrounds/marbleCounter.jpg
 !/sample_backgrounds/redFabric.jpg
 !/sample_backgrounds/woodSlab.jpg
+!/docs/synthetic-id-example.webp

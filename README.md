@@ -19,7 +19,7 @@ python -m pip install Pillow
 
 Run `source .venv/bin/activate` again when you open a new terminal for this repository.
 
-The six plain photos under `sample_backgrounds/` are the only images tracked in Git. Keep dataset archives, ID images, annotations, answer keys, generated images, and reports in the local paths listed in [`.gitignore`](.gitignore).
+Git tracks the six background photos under `sample_backgrounds/` and one [metadata-free synthetic benchmark composite](docs/synthetic-id-example.webp) for the site. Keep dataset archives, source ID images, annotations, answer keys, other generated benchmark images, and reports in the local paths listed in [`.gitignore`](.gitignore).
 
 ## 1. Get and prepare the source images
 
