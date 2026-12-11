@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare Gemma 4 12B, E4B, and E2B on structured field extraction from 3,000 synthetic ID images.">
+  <meta name="theme-color" content="#0d151b">
+  <title>ID Bench | Gemma 4 extraction results</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./benchmark.js" defer></script>
+  <script src="./dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell site-nav">
+      <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"></span>ID Bench</a>
+      <nav aria-label="Site navigation">
+        <a href="#results">Results</a>
+        <a href="#breakdown">Breakdown</a>
+        <a href="#method">Method</a>
+      </nav>
+      <a class="source-link" href="https://github.com/jordanCain/ID-Bench">GitHub</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shell hero-layout">
+        <div class="hero-copy">
+          <p class="run-label">October 1, 2026 benchmark</p>
+          <h1 id="hero-title">How well does<br>Gemma 4 read an ID?</h1>
+          <p class="lede">Three Gemma 4 models extract structured fields from the same synthetic ID images. Compare their accuracy and see which fields were hardest to read.</p>
+          <a class="primary-link" href="#results">Explore results</a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-grid"></div>
+          <div class="capture-frame"><i></i><i></i><i></i><i></i></div>
+          <div class="art-card art-card-back"></div>
+          <div class="art-card art-card-middle"></div>
+          <div class="art-card art-card-front">
+            <div class="art-chip"><span></span><span></span></div>
+            <div class="art-lines"><span></span><span></span><span></span><span></span></div>
+            <div class="art-scanline"></div>
+          </div>
+        </div>
+      </div>
+      <dl class="shell sample-stats">
+        <div><dt>Synthetic cards</dt><dd>100</dd></div>
+        <div><dt>Image variants</dt><dd>3,000</dd></div>
+        <div><dt>Scored fields per run</dt><dd>33,600</dd></div>
+      </dl>
+    </section>
+
+    <section class="shell section" id="results" aria-labelledby="results-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="results-title">Model comparison</h2>
+          <p id="metric-description">Share of eligible fields that matched the answer key.</p>
+        </div>
+        <div class="segments" id="metric-options" role="group" aria-label="Accuracy metric">
+          <button type="button" value="field" aria-pressed="true">Field accuracy</button>
+          <button type="button" value="weighted" aria-pressed="false">Weighted</button>
+          <button type="button" value="record" aria-pressed="false">Perfect records</button>
+        </div>
+      </div>
+      <div class="model-grid" id="model-results" aria-live="polite"></div>
+      <noscript><p>Enable JavaScript to explore the charts. Field accuracy was 93.82% for 12B, 80.65% for E4B, and 73.10% for E2B.</p></noscript>
+      <p class="takeaway"><strong>Read the field and record scores together.</strong> 12B correctly read 93.82% of eligible fields, while 46.47% of its images had every eligible field correct.</p>
+    </section>
+
+    <section class="shell section breakdown" id="breakdown" aria-labelledby="breakdown-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="breakdown-title">Accuracy breakdown</h2>
+          <p>Compare field accuracy across the benchmark.</p>
+        </div>
+        <div class="segments" id="breakdown-options" role="group" aria-label="Group results by">
+          <button type="button" value="field" aria-pressed="true">Field</button>
+          <button type="button" value="state" aria-pressed="false">State</button>
+          <button type="button" value="background" aria-pressed="false">Background</button>
+          <button type="button" value="preset" aria-pressed="false">Preset</button>
+        </div>
+      </div>
+      <div class="chart-panel">
+        <table class="breakdown-table">
+          <caption id="breakdown-caption">Field accuracy by field, sorted by the largest gap between models.</caption>
+          <thead>
+            <tr>
+              <th scope="col" id="group-heading">Field</th>
+              <th scope="col" class="model-twelveb"><span class="model-dot" aria-hidden="true"></span>12B</th>
+              <th scope="col" class="model-e4b"><span class="model-dot" aria-hidden="true"></span>E4B</th>
+              <th scope="col" class="model-e2b"><span class="model-dot" aria-hidden="true"></span>E2B</th>
+            </tr>
+          </thead>
+          <tbody id="breakdown-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="shell section method" id="method" aria-labelledby="method-title">
+      <div>
+        <h2 id="method-title">How the benchmark works</h2>
+        <p>The October comparison uses the same image set, reviewed answer keys, and scoring rule across all three Ollama MLX model runs. Each run returned 3,000 valid extractions.</p>
+        <a class="text-link" href="https://github.com/jordanCain/ID-Bench#readme">Read the reproduction steps on GitHub</a>
+      </div>
+      <dl class="method-list">
+        <div><dt>Build the image set</dt><dd>100 synthetic cards from IDNet were placed on six backgrounds, rendered with five angle presets, and cropped for mobile framing. The 3,000 variants share the same 100 source cards.</dd></div>
+        <div><dt>Score eligible fields</dt><dd>Each model returns 15 fields. The evaluator scores up to 12 based on IDNet visibility annotations, and gives name, birthday, expiration date, and height triple weight in the weighted score.</dd></div>
+        <div><dt>Count perfect records</dt><dd>A record is perfect when every eligible field on that image is correct.</dd></div>
+      </dl>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell"><span>ID Bench</span><span>Aggregate results · scoring rule 1.0</span></div>
+  </footer>
+</body>
+</html>
