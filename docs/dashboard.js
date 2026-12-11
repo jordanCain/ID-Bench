@@ -6,12 +6,7 @@ const percentage = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
-const metrics = {
-  field: { description: 'Share of eligible fields that matched the answer key.', unit: 'fields correct' },
-  weighted: { description: 'Name, birthday, expiration date, and height carry triple weight.', unit: 'weighted points earned' },
-  record: { description: 'Share of images with every eligible field correct.', unit: 'perfect records' },
-};
-const groups = { field: 'Field', state: 'State', background: 'Background', preset: 'Preset' };
+const metrics = ['field', 'weighted', 'record'];
 const customLabels = {
   birthday: 'Date of birth',
   expire_date: 'Expiration date',
@@ -40,37 +35,30 @@ function formatCount([correct, total]) {
   return `${number.format(correct)} / ${number.format(total)}`;
 }
 
-function makeElement(tag, className, content) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (content !== undefined) node.textContent = content;
-  return node;
+function rowWithHeading(label) {
+  const row = document.createElement('tr');
+  const heading = document.createElement('th');
+  heading.scope = 'row';
+  heading.textContent = label;
+  row.append(heading);
+  return row;
 }
 
-function makeBar(counts) {
-  const track = makeElement('span', 'track');
-  const bar = makeElement('span');
-  track.setAttribute('aria-hidden', 'true');
-  bar.style.width = `${100 * rate(counts)}%`;
-  track.append(bar);
-  return track;
-}
-
-function showMetric(metric) {
-  const { description, unit } = metrics[metric];
-  const cards = BENCHMARK.models.map((model) => {
-    const counts = model[metric];
-    const card = makeElement('article', `model-card model-${model.id}`);
-    card.append(
-      makeElement('h3', null, `Gemma 4 ${model.label}`),
-      makeElement('p', 'score', formatScore(counts)),
-      makeElement('p', 'score-count', `${formatCount(counts)} ${unit}`),
-      makeBar(counts),
-    );
-    return card;
+function showResults() {
+  const rows = BENCHMARK.models.map((model) => {
+    const row = rowWithHeading(model.label);
+    for (const metric of metrics) {
+      const counts = model[metric];
+      const cell = row.insertCell();
+      const detail = document.createElement('span');
+      detail.className = 'score-count';
+      detail.textContent = formatCount(counts);
+      cell.textContent = formatScore(counts);
+      cell.append(detail);
+    }
+    return row;
   });
-  document.getElementById('metric-description').textContent = description;
-  document.getElementById('model-results').replaceChildren(...cards);
+  document.getElementById('model-results').replaceChildren(...rows);
 }
 
 function spread(counts) {
@@ -78,40 +66,38 @@ function spread(counts) {
   return Math.max(...rates) - Math.min(...rates);
 }
 
+function addModelHeadings() {
+  const row = document.getElementById('breakdown-heading');
+  for (const model of BENCHMARK.models) {
+    const heading = document.createElement('th');
+    heading.scope = 'col';
+    heading.textContent = model.label;
+    row.append(heading);
+  }
+}
+
 function showBreakdown(group) {
   const entries = Object.entries(BENCHMARK.breakdown[group]);
   if (group === 'field') entries.sort(([, left], [, right]) => spread(right) - spread(left));
 
   const rows = entries.map(([name, results]) => {
-    const row = makeElement('tr');
-    const header = makeElement('th', null, labelFor(name));
-    header.scope = 'row';
-    row.append(header);
-    for (const [index, counts] of results.entries()) {
-      const cell = makeElement('td', `model-${BENCHMARK.models[index].id}`);
+    const row = rowWithHeading(labelFor(name));
+    for (const counts of results) {
+      const cell = row.insertCell();
       cell.title = `${formatCount(counts)} fields correct`;
-      cell.append(makeElement('span', 'table-score', formatScore(counts)), makeBar(counts));
-      row.append(cell);
+      cell.textContent = formatScore(counts);
     }
     return row;
   });
 
   const sortText = group === 'field' ? ', sorted by the largest gap between models' : '';
   document.getElementById('breakdown-caption').textContent = `Field accuracy by ${group}${sortText}.`;
-  document.getElementById('group-heading').textContent = groups[group];
+  document.getElementById('group-heading').textContent = labelFor(group);
   document.getElementById('breakdown-rows').replaceChildren(...rows);
 }
 
-function connectOptions(id, display) {
-  const buttons = Array.from(document.getElementById(id).querySelectorAll('button'));
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
-      display(button.value);
-    });
-  }
-  display(buttons.find((button) => button.getAttribute('aria-pressed') === 'true').value);
-}
-
-connectOptions('metric-options', showMetric);
-connectOptions('breakdown-options', showBreakdown);
+const groupPicker = document.getElementById('breakdown-group');
+groupPicker.addEventListener('change', () => showBreakdown(groupPicker.value));
+showResults();
+addModelHeadings();
+showBreakdown(groupPicker.value);
