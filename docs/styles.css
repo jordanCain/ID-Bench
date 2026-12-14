@@ -64,6 +64,13 @@ tbody th { font-weight: 550; }
 .score-count { display: block; color: var(--muted); font-size: .84rem; font-weight: 400; }
 .note { margin: .5rem 0 0; font-size: .875rem; color: var(--muted); }
 
+.size-figure { margin: .75rem 0 0; }
+.size-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 0 0 .3rem; padding: 0; list-style: none; font-size: .875rem; }
+.size-legend li { display: inline-flex; align-items: center; gap: .45rem; }
+.size-legend li::before { display: inline-block; width: 1.35rem; border-top: 2px solid var(--series-color); content: ""; }
+.size-legend .dashed::before { border-top-style: dashed; }
+.size-chart { display: block; width: 100%; height: clamp(15rem, 36vw, 19rem); }
+
 .method-list { margin: .6rem 0 1rem; }
 .method-list div { margin-bottom: .5rem; }
 .method-list dt { font-weight: 600; }
@@ -89,7 +96,7 @@ tbody th { font-weight: 550; }
   section { margin-top: 1.65rem; }
   th, td { padding-inline: .35rem; }
   .results-table th, .results-table td { font-size: .84rem; }
-  .results-table th:first-child { width: 19%; }
+  .results-table th:first-child { width: 22%; }
   .score-count { font-size: .75rem; }
   .breakdown-table th:first-child { width: 39%; overflow-wrap: anywhere; }
 }

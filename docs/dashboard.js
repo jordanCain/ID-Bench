@@ -71,7 +71,7 @@ function addModelHeadings() {
   for (const model of BENCHMARK.models) {
     const heading = document.createElement('th');
     heading.scope = 'col';
-    heading.textContent = model.label;
+    heading.textContent = model.shortLabel ?? model.label;
     row.append(heading);
   }
 }

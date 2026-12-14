@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./styles.css">
   <script src="./benchmark.js" defer></script>
   <script src="./dashboard.js" defer></script>
+  <script src="./accuracy-chart.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -39,7 +40,7 @@
 
     <section id="results" aria-labelledby="results-title">
       <h2 id="results-title">Current results</h2>
-      <p class="metadata">Gemma 4 comparison · <time datetime="2026-10-01">October 1, 2026</time> · Scoring rule 1.0</p>
+      <p class="metadata">3,000 images · Scoring rule 1.0 · Updated <time datetime="2026-12-14">December 14, 2026</time></p>
       <table class="results-table" aria-labelledby="results-title" aria-describedby="results-note">
         <thead>
           <tr>
@@ -52,7 +53,25 @@
         <tbody id="model-results"></tbody>
       </table>
       <p class="note" id="results-note">A perfect record has every eligible field on an image correct.</p>
-      <noscript><p>Field accuracy was 93.82% for 12B, 80.65% for E4B, and 73.10% for E2B. The results tables and breakdown require JavaScript.</p></noscript>
+      <noscript><p>Field accuracy was 93.82% for Gemma 4 12B, 86.58% for Qwen 3.5 35B-A3B, 84.94% for Qwen 3.5 9B MLX, 80.65% for Gemma 4 E4B, 73.10% for Gemma 4 E2B, and 65.77% for Qwen 3.5 4B MLX. Enable JavaScript for the full results, chart, and breakdown.</p></noscript>
+    </section>
+
+    <section id="model-size" aria-labelledby="model-size-title">
+      <h2 id="model-size-title">Field accuracy by model size</h2>
+      <figure class="size-figure" id="size-figure" hidden>
+        <ul class="size-legend" id="size-legend" aria-label="Model providers"></ul>
+        <canvas class="size-chart" id="size-chart" role="img" aria-describedby="size-note">
+          The results table lists field accuracy for each model.
+        </canvas>
+        <figcaption class="note" id="size-note">
+          The horizontal axis uses a log scale and published total parameter counts, including Gemma’s per-layer embeddings and all Qwen 35B experts. The runs vary in architecture, quantization, and hardware.
+          <a href="https://huggingface.co/google/gemma-4-12B-it#models-overview">Gemma model card</a> ·
+          <a href="https://huggingface.co/Qwen/Qwen3.5-4B#model-overview">Qwen 4B</a> ·
+          <a href="https://huggingface.co/Qwen/Qwen3.5-9B#model-overview">Qwen 9B</a> ·
+          <a href="https://huggingface.co/Qwen/Qwen3.5-35B-A3B#model-overview">Qwen 35B</a>
+        </figcaption>
+      </figure>
+      <noscript><p class="note">Enable JavaScript to view the chart.</p></noscript>
     </section>
 
     <section id="breakdown" aria-labelledby="breakdown-title">
@@ -82,7 +101,7 @@
       <h2 id="method-title">Method</h2>
       <dl class="method-list">
         <div><dt>Image set</dt><dd>The current comparison uses 3,000 mobile-cropped images from 100 synthetic IDNet cards rendered on six backgrounds with five presets. <a href="https://zenodo.org/records/13852734">Source of the South Dakota sample</a>.</dd></div>
-        <div><dt>Extraction</dt><dd>The evaluator accepts outputs from any model that matches the extraction schema. In this comparison, Gemma 4 12B, E4B, and E2B ran through Ollama with MLX and returned 3,000 valid extractions each.</dd></div>
+        <div><dt>Extraction</dt><dd>The evaluator accepts outputs from any model that matches the extraction schema. Each run returned 3,000 valid extractions on the same images. The Gemma 4 models, <code>qwen3.5:4b-mlx</code>, and <code>qwen3.5:9b-mlx</code> ran in Ollama with MLX. The <code>qwen3.5:35b-a3b-q4_K_M</code> run used Ollama with llama.cpp on two NVIDIA T4 GPUs in Kaggle. The Qwen runs used a 4,096-token context, a 384-token output cap, and thinking disabled.</dd></div>
         <div><dt>Scoring</dt><dd>The evaluator compares up to 12 of the 15 requested fields with reviewed answer keys, using IDNet annotations to determine which fields are eligible. Name, date of birth, expiration date, and height count triple in the weighted score.</dd></div>
       </dl>
       <a href="https://github.com/jordanCain/ID-Bench#readme">Reproduction steps</a>
