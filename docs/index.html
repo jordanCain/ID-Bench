@@ -40,7 +40,7 @@
 
     <section id="results" aria-labelledby="results-title">
       <h2 id="results-title">Current results</h2>
-      <p class="metadata">3,000 images · Scoring rule 1.0 · Updated <time datetime="2026-12-14">December 14, 2026</time></p>
+      <p class="metadata">3,000 images · Scoring rule 1.0 · Updated <time datetime="2026-12-15">December 15, 2026</time></p>
       <table class="results-table" aria-labelledby="results-title" aria-describedby="results-note">
         <thead>
           <tr>
@@ -53,7 +53,7 @@
         <tbody id="model-results"></tbody>
       </table>
       <p class="note" id="results-note">A perfect record has every eligible field on an image correct.</p>
-      <noscript><p>Field accuracy was 93.82% for Gemma 4 12B, 86.58% for Qwen 3.5 35B-A3B, 84.94% for Qwen 3.5 9B MLX, 80.65% for Gemma 4 E4B, 73.10% for Gemma 4 E2B, and 65.77% for Qwen 3.5 4B MLX. Enable JavaScript for the full results, chart, and breakdown.</p></noscript>
+      <noscript><p>Field accuracy was 93.82% for Gemma 4 12B, 91.07% for Gemma 4 31B, 80.65% for Gemma 4 E4B, and 73.10% for Gemma 4 E2B. Qwen 3.5 field accuracy was 86.58% for 35B-A3B, 84.94% for 9B, and 65.77% for 4B. Enable JavaScript for the full results, chart, and breakdown.</p></noscript>
     </section>
 
     <section id="model-size" aria-labelledby="model-size-title">
@@ -101,7 +101,27 @@
       <h2 id="method-title">Method</h2>
       <dl class="method-list">
         <div><dt>Image set</dt><dd>The current comparison uses 3,000 mobile-cropped images from 100 synthetic IDNet cards rendered on six backgrounds with five presets. <a href="https://zenodo.org/records/13852734">Source of the South Dakota sample</a>.</dd></div>
-        <div><dt>Extraction</dt><dd>The evaluator accepts outputs from any model that matches the extraction schema. Each run returned 3,000 valid extractions on the same images. The Gemma 4 models, <code>qwen3.5:4b-mlx</code>, and <code>qwen3.5:9b-mlx</code> ran in Ollama with MLX. The <code>qwen3.5:35b-a3b-q4_K_M</code> run used Ollama with llama.cpp on two NVIDIA T4 GPUs in Kaggle. The Qwen runs used a 4,096-token context, a 384-token output cap, and thinking disabled.</dd></div>
+        <div><dt>Extraction</dt><dd>The evaluator accepts outputs from any model that matches the extraction schema. Each Ollama run returned 3,000 valid extractions on the same images. The Kaggle runs and the local Qwen runs used a 4,096-token context, a 384-token output cap, and thinking disabled.</dd></div>
+        <div>
+          <dt>Ollama builds and hardware</dt>
+          <dd>
+            <ul class="run-setups">
+              <li>
+                MLX on Apple silicon Macs with NVFP4 weights<br>
+                <a href="https://ollama.com/library/gemma4:e2b-mlx"><code>gemma4:e2b-mlx</code></a>,
+                <a href="https://ollama.com/library/gemma4:e4b-mlx"><code>gemma4:e4b-mlx</code></a>,
+                <a href="https://ollama.com/library/gemma4:12b-mlx"><code>gemma4:12b-mlx</code></a>,
+                <a href="https://ollama.com/library/qwen3.5:4b-mlx"><code>qwen3.5:4b-mlx</code></a>,
+                <a href="https://ollama.com/library/qwen3.5:9b-mlx"><code>qwen3.5:9b-mlx</code></a>
+              </li>
+              <li>
+                llama.cpp on two NVIDIA T4 GPUs in Kaggle with Q4_K_M weights<br>
+                <a href="https://ollama.com/library/gemma4:31b-it-q4_K_M"><code>gemma4:31b-it-q4_K_M</code></a>,
+                <a href="https://ollama.com/library/qwen3.5:35b-a3b-q4_K_M"><code>qwen3.5:35b-a3b-q4_K_M</code></a>
+              </li>
+            </ul>
+          </dd>
+        </div>
         <div><dt>Scoring</dt><dd>The evaluator compares up to 12 of the 15 requested fields with reviewed answer keys, using IDNet annotations to determine which fields are eligible. Name, date of birth, expiration date, and height count triple in the weighted score.</dd></div>
       </dl>
       <a href="https://github.com/jordanCain/ID-Bench#readme">Reproduction steps</a>

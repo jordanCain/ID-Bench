@@ -61,6 +61,7 @@ th:first-child { width: 28%; text-align: left; }
 thead th { border-top: 1px solid var(--rule); background: var(--table-header); font-weight: 650; }
 tbody th { font-weight: 550; }
 .results-table tbody td { font-weight: 600; }
+.results-table .family-start > * { border-top: 2px solid var(--rule); }
 .score-count { display: block; color: var(--muted); font-size: .84rem; font-weight: 400; }
 .note { margin: .5rem 0 0; font-size: .875rem; color: var(--muted); }
 
@@ -75,6 +76,8 @@ tbody th { font-weight: 550; }
 .method-list div { margin-bottom: .5rem; }
 .method-list dt { font-weight: 600; }
 .method-list dd { margin: .12rem 0 0; }
+.run-setups { margin: .25rem 0 0; padding-inline-start: 1.25rem; }
+.run-setups li + li { margin-top: .4rem; }
 
 .sample-dialog { width: min(36rem, calc(100% - 2rem), max(18rem, 68dvh)); max-height: calc(100dvh - 2rem); padding: 1rem; border: 1px solid var(--rule); }
 .sample-dialog::backdrop { background: rgb(17 24 32 / 72%); }

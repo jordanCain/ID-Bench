@@ -7,6 +7,9 @@ const percentage = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 });
 const metrics = ['field', 'weighted', 'record'];
+const tableModels = BENCHMARK.models
+  .map((model, dataIndex) => ({ model, dataIndex }))
+  .sort((left, right) => left.model.family.localeCompare(right.model.family));
 const customLabels = {
   birthday: 'Date of birth',
   expire_date: 'Expiration date',
@@ -45,8 +48,11 @@ function rowWithHeading(label) {
 }
 
 function showResults() {
-  const rows = BENCHMARK.models.map((model) => {
+  const rows = tableModels.map(({ model }, index) => {
     const row = rowWithHeading(model.label);
+    if (index > 0 && model.family !== tableModels[index - 1].model.family) {
+      row.classList.add('family-start');
+    }
     for (const metric of metrics) {
       const counts = model[metric];
       const cell = row.insertCell();
@@ -68,7 +74,7 @@ function spread(counts) {
 
 function addModelHeadings() {
   const row = document.getElementById('breakdown-heading');
-  for (const model of BENCHMARK.models) {
+  for (const { model } of tableModels) {
     const heading = document.createElement('th');
     heading.scope = 'col';
     heading.textContent = model.shortLabel ?? model.label;
@@ -82,7 +88,8 @@ function showBreakdown(group) {
 
   const rows = entries.map(([name, results]) => {
     const row = rowWithHeading(labelFor(name));
-    for (const counts of results) {
+    for (const { dataIndex } of tableModels) {
+      const counts = results[dataIndex];
       const cell = row.insertCell();
       cell.title = `${formatCount(counts)} fields correct`;
       cell.textContent = formatScore(counts);
