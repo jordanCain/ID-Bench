@@ -10,6 +10,7 @@ const metrics = ['field', 'weighted', 'record'];
 const tableModels = BENCHMARK.models
   .map((model, dataIndex) => ({ model, dataIndex }))
   .sort((left, right) => left.model.family.localeCompare(right.model.family));
+const modelLabels = new Map(BENCHMARK.models.map(({ id, label }) => [id, label]));
 const customLabels = {
   birthday: 'Date of birth',
   expire_date: 'Expiration date',
@@ -47,14 +48,14 @@ function rowWithHeading(label) {
   return row;
 }
 
-function showResults() {
-  const rows = tableModels.map(({ model }, index) => {
-    const row = rowWithHeading(model.label);
-    if (index > 0 && model.family !== tableModels[index - 1].model.family) {
+function showResults(runs, target) {
+  const rows = runs.map((run, index) => {
+    const row = rowWithHeading(run.label ?? modelLabels.get(run.id));
+    if (index > 0 && run.family !== runs[index - 1].family) {
       row.classList.add('family-start');
     }
     for (const metric of metrics) {
-      const counts = model[metric];
+      const counts = run[metric];
       const cell = row.insertCell();
       const detail = document.createElement('span');
       detail.className = 'score-count';
@@ -64,7 +65,7 @@ function showResults() {
     }
     return row;
   });
-  document.getElementById('model-results').replaceChildren(...rows);
+  document.getElementById(target).replaceChildren(...rows);
 }
 
 function spread(counts) {
@@ -105,7 +106,8 @@ function showBreakdown(group) {
 
 const groupPicker = document.getElementById('breakdown-group');
 groupPicker.addEventListener('change', () => showBreakdown(groupPicker.value));
-showResults();
+showResults(BENCHMARK.ocrComparison, 'ocr-results');
+showResults(tableModels.map(({ model }) => model), 'model-results');
 addModelHeadings();
 showBreakdown(groupPicker.value);
 

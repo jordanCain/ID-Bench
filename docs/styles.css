@@ -62,6 +62,7 @@ thead th { border-top: 1px solid var(--rule); background: var(--table-header); f
 tbody th { font-weight: 550; }
 .results-table tbody td { font-weight: 600; }
 .results-table .family-start > * { border-top: 2px solid var(--rule); }
+.comparison-table th:first-child { width: 31%; overflow-wrap: anywhere; }
 .score-count { display: block; color: var(--muted); font-size: .84rem; font-weight: 400; }
 .note { margin: .5rem 0 0; font-size: .875rem; color: var(--muted); }
 
@@ -100,6 +101,7 @@ tbody th { font-weight: 550; }
   th, td { padding-inline: .35rem; }
   .results-table th, .results-table td { font-size: .84rem; }
   .results-table th:first-child { width: 22%; }
+  .comparison-table th:first-child { width: 32%; }
   .score-count { font-size: .75rem; }
   .breakdown-table th:first-child { width: 39%; overflow-wrap: anywhere; }
 }

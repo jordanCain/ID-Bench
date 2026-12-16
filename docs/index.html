@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Benchmark how accurately models extract structured fields from synthetic ID images.">
+  <meta name="description" content="Compare how accurately OCR and vision models extract structured fields from synthetic ID images.">
   <title>ID Bench | ID extraction benchmark</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./benchmark.js" defer></script>
@@ -16,6 +16,7 @@
     <div class="shell site-nav">
       <a class="brand" href="#main">ID Bench</a>
       <nav aria-label="Site navigation">
+        <a href="#ocr-comparison">OCR results</a>
         <a href="#method">Method</a>
         <a href="https://github.com/jordanCain/ID-Bench/tree/main/docs">Site source</a>
       </nav>
@@ -25,7 +26,7 @@
     <div class="intro">
       <div>
         <h1>ID extraction benchmark</h1>
-        <p>Compare how accurately models extract structured fields from synthetic ID images.</p>
+        <p>Compare how accurately OCR and vision models extract structured fields from synthetic ID images.</p>
       </div>
       <a class="sample-link" id="sample-link" href="./synthetic-id-full.jpg" aria-label="View the mobile-cropped sample at full size">
         <figure class="input-example">
@@ -38,8 +39,28 @@
       </a>
     </div>
 
+    <section id="ocr-comparison" aria-labelledby="ocr-title">
+      <h2 id="ocr-title">Tesseract and vision models</h2>
+      <p class="metadata" id="ocr-sample">Same 2,400 images from 80 synthetic cards · Scoring rule 1.0</p>
+      <p class="note" id="ocr-method"><strong>OCR preprocessing.</strong> The Tesseract 5.5.5 pipeline identifies the layout from the photo, corrects perspective, and crops the card and individual fields before reading them. Its ten layout templates were built from 20 development cards. The saved vision-model runs received the full benchmark images with their backgrounds.</p>
+      <p class="note" id="ocr-tuning">This is a rerun on the original comparison images. Earlier results on those images informed the perspective correction.</p>
+      <table class="results-table comparison-table" aria-labelledby="ocr-title" aria-describedby="ocr-sample ocr-method ocr-tuning">
+        <thead>
+          <tr>
+            <th scope="col">Pipeline</th>
+            <th scope="col">Field accuracy</th>
+            <th scope="col">Weighted accuracy</th>
+            <th scope="col">Perfect records</th>
+          </tr>
+        </thead>
+        <tbody id="ocr-results"></tbody>
+      </table>
+      <noscript><p>Tesseract with layout preprocessing scored 95.31% field accuracy and 61.88% perfect records. Gemma 4 12B scored 93.74% and 46.29% on the same images. Enable JavaScript to see the full comparison.</p></noscript>
+      <p class="note">The next comparison will use the same layout detection, perspective correction, and card crop as preprocessing for the vision models.</p>
+    </section>
+
     <section id="results" aria-labelledby="results-title">
-      <h2 id="results-title">Current results</h2>
+      <h2 id="results-title">Vision-model results</h2>
       <p class="metadata">3,000 images · Scoring rule 1.0 · Updated <time datetime="2026-12-15">December 15, 2026</time></p>
       <table class="results-table" aria-labelledby="results-title" aria-describedby="results-note">
         <thead>
@@ -100,7 +121,7 @@
     <section id="method" aria-labelledby="method-title">
       <h2 id="method-title">Method</h2>
       <dl class="method-list">
-        <div><dt>Image set</dt><dd>The current comparison uses 3,000 mobile-cropped images from 100 synthetic IDNet cards rendered on six backgrounds with five presets. <a href="https://zenodo.org/records/13852734">Source of the South Dakota sample</a>.</dd></div>
+        <div><dt>Image set</dt><dd>The full vision-model evaluation uses 3,000 mobile-cropped images from 100 synthetic IDNet cards rendered on six backgrounds with five presets. <a href="https://zenodo.org/records/13852734">Source of the South Dakota sample</a>.</dd></div>
         <div><dt>Extraction</dt><dd>The evaluator accepts outputs from any model that matches the extraction schema. Each Ollama run returned 3,000 valid extractions on the same images. The Kaggle runs and the local Qwen runs used a 4,096-token context, a 384-token output cap, and thinking disabled.</dd></div>
         <div>
           <dt>Ollama builds and hardware</dt>

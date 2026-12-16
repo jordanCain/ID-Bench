@@ -1,4 +1,4 @@
-// Aggregate counts from the Gemma 4 and Qwen 3.5 runs (scoring rule 1.0). Parameter counts are in billions.
+// Aggregate counts under scoring rule 1.0. Parameter counts are in billions.
 const BENCHMARK = {
   "models": [
     {"id": "twelveb", "label": "Gemma 4 12B", "field": [31522, 33600], "weighted": [53024, 57600], "record": [1394, 3000], "shortLabel": "12B", "family": "gemma", "parameters": 11.95},
@@ -8,6 +8,17 @@ const BENCHMARK = {
     {"id": "e4b", "label": "Gemma 4 E4B", "field": [27099, 33600], "weighted": [43915, 57600], "record": [182, 3000], "shortLabel": "E4B", "family": "gemma", "parameters": 8},
     {"id": "e2b", "label": "Gemma 4 E2B", "field": [24562, 33600], "weighted": [40202, 57600], "record": [0, 3000], "shortLabel": "E2B", "family": "gemma", "parameters": 5.1},
     {"id": "qwen35_4b_mlx", "label": "Qwen 3.5 4B", "shortLabel": "Qwen 4B", "field": [22099, 33600], "weighted": [34775, 57600], "record": [73, 3000], "family": "qwen", "parameters": 4}
+  ],
+  // Paired OCR and vision-model scores on the same subset of 2,400 images.
+  "ocrComparison": [
+    {"label": "Tesseract + layout", "field": [25618, 26880], "weighted": [43676, 46080], "record": [1485, 2400]},
+    {"id": "twelveb", "field": [25198, 26880], "weighted": [42414, 46080], "record": [1111, 2400]},
+    {"id": "gemma4_31b_q4km", "field": [24503, 26880], "weighted": [40393, 46080], "record": [676, 2400]},
+    {"id": "qwen35_35b_a3b_q4km", "field": [23259, 26880], "weighted": [37579, 46080], "record": [221, 2400]},
+    {"id": "qwen35_9b_mlx", "field": [22872, 26880], "weighted": [37468, 46080], "record": [201, 2400]},
+    {"id": "e4b", "field": [21744, 26880], "weighted": [35300, 46080], "record": [167, 2400]},
+    {"id": "e2b", "field": [19615, 26880], "weighted": [32181, 46080], "record": [0, 2400]},
+    {"id": "qwen35_4b_mlx", "field": [17824, 26880], "weighted": [28070, 46080], "record": [59, 2400]}
   ],
   "breakdown": {
     "field": {
