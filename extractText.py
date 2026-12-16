@@ -8,16 +8,26 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import ollama
 import httpx
 
+from extraction_io import (
+    OUTPUT_SCHEMA,
+    SUPPORTED_IMAGE_EXTENSIONS as SUPPORTED_IMAGE_EXTENSIONS,
+    ExtractionSummary,
+    _check_output_collisions,
+    _find_images,
+    _matches_filters,
+    _normalized_selection,
+    _validate_record,
+    _write_json,
+)
+
 
 LOGGER = logging.getLogger(__name__)
-SUPPORTED_IMAGE_EXTENSIONS = {".bmp", ".gif", ".jpeg", ".jpg", ".png", ".webp"}
 DEFAULT_OLLAMA_HOST = "http://127.0.0.1:11434"
 DEFAULT_INPUT_DIR = Path("compressed_final_photos")
 DEFAULT_OUTPUT_DIR = Path("output_json_no_thinking")
@@ -26,131 +36,10 @@ DEFAULT_KEEP_ALIVE = "30m"
 DEFAULT_REQUEST_TIMEOUT = 30.0
 DEFAULT_REQUEST_RETRIES = 1
 
-OUTPUT_SCHEMA: dict[str, Any] = {
-    "$schema": "http://json-schema.org/draft-07/schema#",
-    "type": "object",
-    "additionalProperties": False,
-    "properties": {
-        "name": {"type": "string"},
-        "address": {"type": "string"},
-        "birthday": {"type": "string"},
-        "gender": {"type": "string"},
-        "ethnicity": {"type": "string"},
-        "class": {"type": "string"},
-        "issue_date": {"type": "string"},
-        "expire_date": {"type": "string"},
-        "height": {"type": "string"},
-        "weight": {"type": "string"},
-        "eye_color": {"type": "string"},
-        "hair_color": {"type": "string"},
-        "is_donor": {"type": "boolean"},
-        "is_veteran": {"type": "boolean"},
-        "license_number": {"type": "string"},
-    },
-    "required": [
-        "name",
-        "address",
-        "birthday",
-        "gender",
-        "ethnicity",
-        "class",
-        "issue_date",
-        "expire_date",
-        "height",
-        "weight",
-        "eye_color",
-        "hair_color",
-        "is_donor",
-        "is_veteran",
-        "license_number",
-    ],
-}
-
 DEFAULT_PROMPT = (
     "Extract the requested fields from this image. Use an empty string for text "
     "that is not visible, and false for boolean fields that are not indicated."
 )
-
-
-@dataclass
-class ExtractionSummary:
-    processed: list[Path] = field(default_factory=list)
-    skipped: list[Path] = field(default_factory=list)
-    failures: dict[Path, str] = field(default_factory=dict)
-
-
-def _find_images(directory: Path, *, recursive: bool = False) -> list[Path]:
-    paths = directory.rglob("*") if recursive else directory.iterdir()
-    return sorted(
-        path
-        for path in paths
-        if path.is_file() and path.suffix.lower() in SUPPORTED_IMAGE_EXTENSIONS
-    )
-
-
-def _normalized_selection(
-    values: Sequence[str] | None,
-    label: str,
-) -> set[str] | None:
-    if values is None:
-        return None
-    selection = {
-        value.casefold().strip().replace("-", "_").replace(" ", "_")
-        for value in values
-        if value.strip()
-    }
-    if not selection:
-        raise ValueError(f"At least one {label} filter value is required")
-    return selection
-
-
-def _matches_filters(
-    image_path: Path,
-    input_dir: Path,
-    *,
-    states: set[str] | None,
-    backgrounds: set[str] | None,
-    presets: set[str] | None,
-) -> bool:
-    """Match state/background/preset components of a generated image path."""
-    relative_parts = image_path.relative_to(input_dir).parts
-    # State-scoped paths are state/background/preset/file. Older state-less
-    # paths are background/preset/file and cannot match a state filter.
-    if len(relative_parts) >= 4:
-        state, background, preset = relative_parts[-4:-1]
-    elif len(relative_parts) == 3:
-        state = None
-        background, preset = relative_parts[-3:-1]
-    else:
-        return states is None and backgrounds is None and presets is None
-
-    normalized_state = state.casefold() if state is not None else None
-    normalized_background = background.casefold()
-    normalized_preset = preset.casefold()
-    return (
-        (states is None or normalized_state in states)
-        and (backgrounds is None or normalized_background in backgrounds)
-        and (presets is None or normalized_preset in presets)
-    )
-
-
-def _check_output_collisions(
-    image_paths: list[Path],
-    input_dir: Path | None = None,
-) -> None:
-    output_paths: dict[str, Path] = {}
-    for image_path in image_paths:
-        if input_dir is None:
-            output_name = f"{image_path.stem}.json"
-        else:
-            output_name = image_path.relative_to(input_dir).with_suffix(".json").as_posix()
-        normalized_output_path = output_name.casefold()
-        if normalized_output_path in output_paths:
-            raise ValueError(
-                "Multiple input files would produce the same JSON output path: "
-                f"{output_paths[normalized_output_path]} and {image_path}"
-            )
-        output_paths[normalized_output_path] = image_path
 
 
 def _response_content(response: Any) -> str:
@@ -190,6 +79,7 @@ def _log_response_metrics(
     image_path: Path,
     response: Any,
     wall_seconds: float,
+    input_bytes: int | None = None,
 ) -> None:
     """Log Ollama timing/token metrics without assuming a specific response type."""
     total = _duration_seconds(_response_value(response, "total_duration"))
@@ -217,7 +107,7 @@ def _log_response_metrics(
         output_tokens if output_tokens is not None else "n/a",
         f", {output_rate:.2f} tok/s" if output_rate is not None else "",
         f", thinking_chars={len(thinking)}" if isinstance(thinking, str) and thinking else "",
-        image_path.stat().st_size,
+        input_bytes if input_bytes is not None else image_path.stat().st_size,
     )
     if isinstance(thinking, str) and thinking:
         LOGGER.info(
@@ -228,42 +118,18 @@ def _log_response_metrics(
         )
 
 
-def _validate_record(record: Any) -> dict[str, Any]:
-    if not isinstance(record, dict):
-        raise ValueError("Model response must be a JSON object")
-
-    properties = OUTPUT_SCHEMA["properties"]
-    required_fields = OUTPUT_SCHEMA["required"]
-    missing = [field_name for field_name in required_fields if field_name not in record]
-    unexpected = [field_name for field_name in record if field_name not in properties]
-    if missing:
-        raise ValueError(f"Model response is missing fields: {', '.join(missing)}")
-    if unexpected:
-        raise ValueError(f"Model response has unexpected fields: {', '.join(unexpected)}")
-
-    for field_name, value in record.items():
-        expected_type = properties[field_name]["type"]
-        is_valid = (
-            isinstance(value, str)
-            if expected_type == "string"
-            else type(value) is bool
-        )
-        if not is_valid:
-            raise ValueError(
-                f"Field {field_name!r} must be a {expected_type}, "
-                f"not {type(value).__name__}"
-            )
-    return record
-
-
-def _write_json(path: Path, record: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = path.with_suffix(f"{path.suffix}.tmp")
-    temporary_path.write_text(
-        json.dumps(record, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
-    temporary_path.replace(path)
+def _configure_image_input(output_dir: Path, *, crop_card: bool) -> None:
+    manifest = output_dir / ".image-input"
+    settings = {"mode": "card-crop-v1" if crop_card else "original"}
+    if not manifest.exists():
+        if crop_card and any(output_dir.rglob("*.json")) and not manifest.exists():
+            raise ValueError("Use a new output directory when enabling card cropping.")
+        try:
+            _write_json(manifest, settings, replace=False)
+        except FileExistsError:
+            pass  # Another extraction may have initialized the directory.
+    if json.loads(manifest.read_text(encoding="utf-8")) != settings:
+        raise ValueError("This output directory uses a different image input mode. Choose a new directory.")
 
 
 def extract_text_from_images(
@@ -284,6 +150,7 @@ def extract_text_from_images(
     backgrounds: Sequence[str] | None = None,
     presets: Sequence[str] | None = None,
     workers: int = 1,
+    crop_card: bool = False,
 ) -> ExtractionSummary:
     """Extract records while mirroring the input directory structure.
 
@@ -299,7 +166,8 @@ def extract_text_from_images(
     controls the Ollama HTTP timeout in seconds, and ``request_retries`` controls
     how many times a timed-out request is retried. ``workers`` controls concurrent
     image requests; one is the conservative default and higher values should be
-    benchmarked against the Ollama host.
+    benchmarked against the Ollama host. When ``crop_card`` is enabled, each
+    worker tries an outline-based crop before submitting the image.
     """
     input_path = Path(input_dir)
     output_path = Path(output_dir)
@@ -315,7 +183,13 @@ def extract_text_from_images(
         raise ValueError("request_retries must be zero or greater")
     if workers <= 0:
         raise ValueError("workers must be greater than zero")
-    output_path.mkdir(parents=True, exist_ok=True)
+    prepare_crop = None
+    if crop_card:
+        try:
+            from ocr_preprocess import crop_card as prepare_crop
+        except ImportError as error:
+            raise ValueError("Install opencv-python-headless to use --crop-card.") from error
+    _configure_image_input(output_path, crop_card=crop_card)
 
     selected_states = _normalized_selection(states, "state")
     selected_backgrounds = _normalized_selection(backgrounds, "background")
@@ -414,13 +288,37 @@ def extract_text_from_images(
         LOGGER.info("Processing %s", image_path)
         started = time.perf_counter()
         try:
+            request_image: str | bytes = str(image_path)
+            input_bytes = None
+            if prepare_crop is not None:
+                crop_started = time.perf_counter()
+                try:
+                    crop = prepare_crop(image_path)
+                except (OSError, ValueError) as error:
+                    crop = None
+                    reason = str(error)
+                else:
+                    reason = "no usable card outline"
+                crop_seconds = time.perf_counter() - crop_started
+                if crop is None:
+                    LOGGER.info(
+                        "Card crop for %s: original in %.3fs (%s)", image_path, crop_seconds, reason,
+                    )
+                else:
+                    request_image = crop.png
+                    input_bytes = len(crop.png)
+                    LOGGER.info(
+                        "Card crop for %s: applied in %.3fs (box=%s source_size=%s)",
+                        image_path, crop_seconds, crop.box, crop.source_size,
+                    )
+
             request_kwargs: dict[str, Any] = {
                 "model": model_name,
                 "messages": [
                     {
                         "role": "user",
                         "content": prompt,
-                        "images": [str(image_path)],
+                        "images": [request_image],
                     }
                 ],
                 "format": OUTPUT_SCHEMA,
@@ -438,6 +336,7 @@ def extract_text_from_images(
                 request_kwargs["options"] = request_options
 
             response = None
+            model_started = time.perf_counter()
             for attempt in range(request_retries + 1):
                 try:
                     response = chat_client(
@@ -457,8 +356,8 @@ def extract_text_from_images(
                         attempt + 1,
                         request_retries,
                     )
-            wall_seconds = time.perf_counter() - started
-            _log_response_metrics(image_path, response, wall_seconds)
+            wall_seconds = time.perf_counter() - model_started
+            _log_response_metrics(image_path, response, wall_seconds, input_bytes)
             record = _validate_record(json.loads(_response_content(response)))
             _write_json(json_path, record)
         except (
@@ -544,6 +443,11 @@ def _build_argument_parser() -> argparse.ArgumentParser:
         dest="model_name",
         default=DEFAULT_MODEL_NAME,
         help=f"Ollama model name (default: {DEFAULT_MODEL_NAME})",
+    )
+    parser.add_argument(
+        "--crop-card",
+        action="store_true",
+        help="Crop around the detected card outline in each image before sending it to Ollama",
     )
     parser.add_argument(
         "--ollama-host",
@@ -647,6 +551,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         states=args.states,
         backgrounds=args.backgrounds,
         presets=args.presets,
+        crop_card=args.crop_card,
     )
     LOGGER.info(
         "Processed %d, skipped %d, failed %d",

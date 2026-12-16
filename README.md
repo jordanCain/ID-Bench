@@ -118,6 +118,22 @@ python3 extractText.py \
 
 The worker count, timeout, retry count, model, and thinking options can also be set on the command line. Start with one worker and increase it only after checking how the Ollama host handles concurrent requests.
 
+### Crop each card before model extraction
+
+Install `opencv-python-headless` and enable `--crop-card` to detect the card outline, extract a padded rectangle in the photo's original orientation, and send that crop directly to the model. If the runner finds no usable outline, it sends the original photo. Logs include the crop outcome, preprocessing time, and model request time.
+
+```bash
+python3 -m pip install opencv-python-headless
+
+python3 extractText.py \
+  --input-dir compressed_final_photos_mobile \
+  --output-dir output_json_mobile_card_crop \
+  --model gemma4:12b \
+  --crop-card
+```
+
+Use a separate output directory for each input mode so resumed runs use the same preprocessing. The evaluator can score both runs against the same original image directory.
+
 ## 5. Evaluate an extraction run (optional)
 
 `evaluate_extractions.py` compares a result folder with local answer keys and the original IDNet annotations. Supply one reviewed JSON answer key per card at `samples/answer_keys/<state>/<source-stem>.json`, using the field names and types from [`OUTPUT_SCHEMA`](extractText.py). Keep the original filename stem so the evaluator can match each result to its source PNG and key.

@@ -635,6 +635,83 @@ class ExtractionWorkflowTests(unittest.TestCase):
             self.assertEqual(summary.failures, {})
             self.assertEqual(summary.processed, [output_dir / "card.json"])
 
+    def test_card_crop_payload_is_reused_after_a_timeout(self) -> None:
+        try:
+            from ocr_preprocess import CardCrop
+        except ImportError:
+            self.skipTest("OpenCV is required for card cropping")
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            images = root / "images"
+            images.mkdir()
+            image_path = images / "card.jpg"
+            Image.new("RGB", (10, 10), "white").save(image_path)
+            crop = CardCrop(b"encoded crop", (1, 1, 9, 9), (10, 10))
+            response = {"message": {"content": json.dumps(self.record)}}
+            with patch("ocr_preprocess.crop_card", return_value=crop) as prepare:
+                payloads = []
+
+                def flaky_chat(**kwargs):
+                    payloads.append(kwargs["messages"][0]["images"][0])
+                    if len(payloads) == 1:
+                        raise TimeoutError("simulated timeout")
+                    return response
+
+                summary = extractText.extract_text_from_images(
+                    images, root / "cropped", chat_client=flaky_chat, crop_card=True,
+                )
+                prepare.assert_called_once_with(image_path)
+            self.assertEqual(payloads, [crop.png, crop.png])
+            self.assertEqual(summary.processed, [root / "cropped/card.json"])
+            with self.assertRaisesRegex(ValueError, "different image input mode"):
+                extractText.extract_text_from_images(images, root / "cropped", chat_client=flaky_chat)
+
+    def test_card_crop_uses_original_photo_when_no_outline_is_found(self) -> None:
+        try:
+            import ocr_preprocess
+        except ImportError:
+            self.skipTest("OpenCV is required for card cropping")
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            images = root / "images"
+            images.mkdir()
+            image_path = images / "card.png"
+            Image.new("RGB", (200, 160), "white").save(image_path)
+
+            def fake_chat(**kwargs):
+                self.assertEqual(kwargs["messages"][0]["images"], [str(image_path)])
+                return {"message": {"content": json.dumps(self.record)}}
+
+            with self.assertLogs(extractText.LOGGER, level="INFO") as captured:
+                summary = extractText.extract_text_from_images(
+                    images, root / "output", chat_client=fake_chat, crop_card=True,
+                )
+            self.assertEqual(summary.processed, [root / "output/card.json"])
+            self.assertTrue(any("no usable card outline" in line for line in captured.output))
+
+    def test_card_crop_preserves_pixels_and_angle(self) -> None:
+        from io import BytesIO
+        from PIL import ImageDraw
+
+        try:
+            from ocr_preprocess import crop_card
+        except ImportError:
+            self.skipTest("OpenCV is required for card cropping")
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            image_path = Path(temporary_directory) / "card.png"
+            photo = Image.new("RGB", (500, 400), "#314155")
+            corners = [(90, 135), (380, 85), (410, 255), (120, 305)]
+            ImageDraw.Draw(photo).polygon(corners, fill="#efe8d5")
+            photo.save(image_path)
+
+            crop = crop_card(image_path)
+            self.assertIsNotNone(crop)
+            left, top, right, bottom = crop.box
+            self.assertTrue(all(left <= x < right and top <= y < bottom for x, y in corners))
+            self.assertLess((right - left) * (bottom - top), photo.width * photo.height)
+            with Image.open(BytesIO(crop.png)) as encoded:
+                self.assertEqual(encoded.tobytes(), photo.crop(crop.box).tobytes())
+
     def test_records_timeout_after_retry_is_exhausted(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
