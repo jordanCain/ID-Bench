@@ -108,6 +108,11 @@ const groupPicker = document.getElementById('breakdown-group');
 groupPicker.addEventListener('change', () => showBreakdown(groupPicker.value));
 showResults(BENCHMARK.ocrComparison, 'ocr-results');
 showResults(tableModels.map(({ model }) => model), 'model-results');
+const fullImageGemma = BENCHMARK.models.find(({ id }) => id === 'twelveb');
+showResults([
+  { ...fullImageGemma, label: 'Gemma 4 12B MLX · Full image' },
+  BENCHMARK.cardCropV0,
+], 'crop-results');
 addModelHeadings();
 showBreakdown(groupPicker.value);
 

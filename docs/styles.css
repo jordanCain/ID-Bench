@@ -96,6 +96,8 @@ tbody th { font-weight: 550; }
 
 @media (max-width: 34rem) {
   .shell { width: calc(100% - 2rem); }
+  .site-nav { flex-wrap: wrap; gap: .35rem .8rem; padding-block: .65rem; }
+  .site-nav nav { flex-wrap: wrap; gap: .35rem .8rem; }
   main { padding-top: 1.65rem; }
   section { margin-top: 1.65rem; }
   th, td { padding-inline: .35rem; }

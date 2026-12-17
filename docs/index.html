@@ -17,6 +17,7 @@
       <a class="brand" href="#main">ID Bench</a>
       <nav aria-label="Site navigation">
         <a href="#ocr-comparison">OCR results</a>
+        <a href="#card-cropping">Card cropping</a>
         <a href="#method">Method</a>
         <a href="https://github.com/jordanCain/ID-Bench/tree/main/docs">Site source</a>
       </nav>
@@ -56,7 +57,6 @@
         <tbody id="ocr-results"></tbody>
       </table>
       <noscript><p>Tesseract with layout preprocessing scored 95.31% field accuracy and 61.88% perfect records. Gemma 4 12B scored 93.74% and 46.29% on the same images. Enable JavaScript to see the full comparison.</p></noscript>
-      <p class="note">The next comparison will use the same layout detection, perspective correction, and card crop as preprocessing for the vision models.</p>
     </section>
 
     <section id="results" aria-labelledby="results-title">
@@ -75,6 +75,27 @@
       </table>
       <p class="note" id="results-note">A perfect record has every eligible field on an image correct.</p>
       <noscript><p>Field accuracy was 93.82% for Gemma 4 12B, 91.07% for Gemma 4 31B, 80.65% for Gemma 4 E4B, and 73.10% for Gemma 4 E2B. Qwen 3.5 field accuracy was 86.58% for 35B-A3B, 84.94% for 9B, and 65.77% for 4B. Enable JavaScript for the full results, chart, and breakdown.</p></noscript>
+    </section>
+
+    <section id="card-cropping" aria-labelledby="crop-title">
+      <h2 id="crop-title">Card cropping before vision-model extraction</h2>
+      <p class="metadata" id="crop-sample">Same 3,000 images · Scoring rule 1.0 · v0 completed <time datetime="2026-12-17">December 17, 2026</time></p>
+      <p class="note" id="crop-method">For each request, v0 looks for the card outline and sends a padded crop at the original angle. It uses image geometry alone. It applied a crop to 2,103 images (70.1%) and sent the full image for the other 897. Marble counter and floor accounted for 787 fallbacks.</p>
+      <table class="results-table comparison-table" aria-labelledby="crop-title" aria-describedby="crop-sample crop-method crop-comparison-note">
+        <thead>
+          <tr>
+            <th scope="col">Pipeline</th>
+            <th scope="col">Field accuracy</th>
+            <th scope="col">Weighted accuracy</th>
+            <th scope="col">Perfect records</th>
+          </tr>
+        </thead>
+        <tbody id="crop-results"></tbody>
+      </table>
+      <noscript><p>Gemma 4 12B with card crop v0 scored 90.21% field accuracy, 86.86% weighted accuracy, and 29.57% perfect records. The earlier full-image MLX run scored 93.82%, 92.06%, and 46.47%, respectively.</p></noscript>
+      <p class="note" id="crop-comparison-note">The v0 run used <code>gemma4:12b</code> in Ollama. The earlier full-image run used <code>gemma4:12b-mlx</code>.</p>
+      <p class="note"><strong>Preprocessing is evolving.</strong> This run establishes the first reference point for card cropping. The next experiment will compare full images, v0 crops, and crops from known card boundaries using the same model build and settings.</p>
+      <p class="note"><a href="https://github.com/jordanCain/ID-Bench#crop-each-card-before-model-extraction">Run card cropping locally</a></p>
     </section>
 
     <section id="model-size" aria-labelledby="model-size-title">
