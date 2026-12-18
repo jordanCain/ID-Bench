@@ -12,7 +12,8 @@ const BENCHMARK = {
   // Paired OCR and vision-model scores on the same subset of 2,400 images.
   "ocrComparison": [
     {"label": "Tesseract + layout", "field": [25618, 26880], "weighted": [43676, 46080], "record": [1485, 2400]},
-    {"id": "twelveb", "field": [25198, 26880], "weighted": [42414, 46080], "record": [1111, 2400]},
+    {"label": "Gemma 4 12B MLX · Card crop v0", "field": [25343, 26880], "weighted": [42635, 46080], "record": [1160, 2400]},
+    {"id": "twelveb", "label": "Gemma 4 12B MLX · Full image", "field": [25198, 26880], "weighted": [42414, 46080], "record": [1111, 2400]},
     {"id": "gemma4_31b_q4km", "field": [24503, 26880], "weighted": [40393, 46080], "record": [676, 2400]},
     {"id": "qwen35_35b_a3b_q4km", "field": [23259, 26880], "weighted": [37579, 46080], "record": [221, 2400]},
     {"id": "qwen35_9b_mlx", "field": [22872, 26880], "weighted": [37468, 46080], "record": [201, 2400]},
