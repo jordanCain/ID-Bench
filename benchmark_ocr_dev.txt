@@ -1,0 +1,22 @@
+# Two source cards per jurisdiction, selected before tuning.
+# Rank by SHA-256 of id-bench-ocr-dev-v1:state/source-stem, including the prior smoke-test card.
+arizona/generated.photos_v3_0091955
+arizona/generated.photos_v3_0121703
+california/generated.photos_v3_0003103
+california/generated.photos_v3_0010602
+nevada/generated.photos_v3_0003103
+nevada/generated.photos_v3_0003357
+north_carolina/generated.photos_v3_0003103
+north_carolina/generated.photos_v3_0077407_0498177_0992535
+pennsylvania/generated.photos_v3_0108166_0995943_0018246
+pennsylvania/generated.photos_v3_0150091
+south_dakota/generated.photos_v3_0013748_0248697_0821130
+south_dakota/generated.photos_v3_0108166_0995943_0018246
+utah/generated.photos_v3_0092633
+utah/generated.photos_v3_0202667_0631751_0006487
+washington_dc/generated.photos_v3_0041723
+washington_dc/generated.photos_v3_0061185
+west_virginia/generated.photos_v3_0773564
+west_virginia/generated.photos_v3_0882997
+wisconsin/generated.photos_v3_0108166_0995943_0018246
+wisconsin/generated.photos_v3_0150091

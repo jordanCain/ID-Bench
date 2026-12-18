@@ -134,6 +134,26 @@ python3 extractText.py \
 
 Use `--crop-card` to reproduce the v0 grayscale crop. Use a separate output directory for each crop version and for full photos. The evaluator can score all modes against the same original image directory.
 
+### Run the Tesseract baseline
+
+Install Tesseract with English language data and make its executable available on your path, or pass its location with `--tesseract`. The baseline uses word positions and printed labels to assign values to the same JSON schema as the Ollama runner.
+
+```bash
+python3 extract_ocr.py \
+  --input-dir compressed_final_photos_mobile \
+  --output-dir output_json_mobile_tesseract
+```
+
+The runner defaults to English and sparse text mode (`--psm 11`). Use `--card-list` with one `state/source-stem` per line to select cards with all their variants. The `--state`, `--background`, and `--preset` filters also accept repeated values. A run resumes from valid JSON files in its output folder. Use a fresh folder for changes to the OCR settings. Ambiguous fields are left blank and failed images produce no record.
+
+For mobile-framed images, try `--center-deskew --psm 3` on the development cards. This option uses Pillow to estimate skew and crop to the center of the image before OCR. Use the full image for flat originals.
+
+Use the evaluator below with `--results output_json_mobile_tesseract`. For a filtered pilot, stage the selected images with their original relative paths and point both commands at that image root, since the evaluator scores every image it finds under `--images`.
+
+#### Layout-trained OCR
+
+The tuned variant learns ten layouts from the 20 cards in [`benchmark_ocr_dev.txt`](benchmark_ocr_dev.txt). It matches and aligns the card using static visual features, then reads individual fields with Tesseract. See the [Tesseract reproduction guide](benchmarks/ocr/README.md) for the exact card split, model builds, OCR settings, and scores for both published revisions.
+
 ## 5. Evaluate an extraction run (optional)
 
 `evaluate_extractions.py` compares a result folder with local answer keys and the original IDNet annotations. Supply one reviewed JSON answer key per card at `samples/answer_keys/<state>/<source-stem>.json`, using the field names and types from [`OUTPUT_SCHEMA`](extractText.py). Keep the original filename stem so the evaluator can match each result to its source PNG and key.
@@ -155,6 +175,7 @@ If you extracted the dataset elsewhere, point `--annotations-root` at the direct
 - `overlap.py` — creates composite images from card photos and backgrounds.
 - `crop_for_mobile.py` — center-crops composites for mobile camera framing.
 - `extractText.py` — sends images to Ollama and saves structured JSON results.
+- `extract_ocr.py` — runs the Tesseract OCR baseline and saves compatible JSON results.
 - `evaluate_extractions.py` — compares results with answer keys and writes an HTML report.
 - `extraction_run_logs/summaries/` — notes summarizing prior extraction runs.
 - `tests/` — automated tests for image generation, cropping, extraction, and evaluation.

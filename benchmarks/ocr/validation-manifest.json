@@ -1,0 +1,206 @@
+{
+  "selection_seed": "ocr-geometry-validation-v1",
+  "published_cards_excluded": 116,
+  "backgrounds": [
+    "floor.jpeg",
+    "redFabric.jpg",
+    "WoodTable.jpg"
+  ],
+  "presets": [
+    "flat",
+    "rotate_ccw",
+    "rotate_cw",
+    "tilt_left",
+    "tilt_top",
+    "tilt_left_12",
+    "tilt_right_14",
+    "tilt_bottom_14"
+  ],
+  "extra_preset_offsets": {
+    "tilt_left_12": [
+      [
+        0,
+        0.12
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -0.12
+      ]
+    ],
+    "tilt_right_14": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0.14
+      ],
+      [
+        0,
+        -0.14
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "tilt_bottom_14": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -0.14,
+        0
+      ],
+      [
+        0.14,
+        0
+      ]
+    ]
+  },
+  "frozen_config_sha256": "de7c6165a20b76712914c2ce346f9f96b0cf50678ed83acbfe5be28fc36fed8f",
+  "cards": [
+    {
+      "state": "north_carolina",
+      "stem": "generated.photos_v3_0783365",
+      "size": [
+        1140,
+        750
+      ]
+    },
+    {
+      "state": "north_carolina",
+      "stem": "generated.photos_v3_0670748",
+      "size": [
+        1140,
+        750
+      ]
+    },
+    {
+      "state": "north_carolina",
+      "stem": "generated.photos_v3_0061265",
+      "size": [
+        1140,
+        750
+      ]
+    },
+    {
+      "state": "north_carolina",
+      "stem": "generated.photos_v3_0577414",
+      "size": [
+        1140,
+        750
+      ]
+    },
+    {
+      "state": "north_carolina",
+      "stem": "generated.photos_v3_0463029",
+      "size": [
+        1140,
+        750
+      ]
+    },
+    {
+      "state": "north_carolina",
+      "stem": "generated.photos_v3_0120734",
+      "size": [
+        1140,
+        750
+      ]
+    },
+    {
+      "state": "north_carolina",
+      "stem": "generated.photos_v3_0996820",
+      "size": [
+        1140,
+        750
+      ]
+    },
+    {
+      "state": "north_carolina",
+      "stem": "generated.photos_v3_0960552_0499913_0584733",
+      "size": [
+        1140,
+        750
+      ]
+    },
+    {
+      "state": "washington_dc",
+      "stem": "generated.photos_v3_0383851",
+      "size": [
+        696,
+        441
+      ]
+    },
+    {
+      "state": "washington_dc",
+      "stem": "generated.photos_v3_0811375",
+      "size": [
+        696,
+        441
+      ]
+    },
+    {
+      "state": "washington_dc",
+      "stem": "generated.photos_v3_0252759",
+      "size": [
+        696,
+        441
+      ]
+    },
+    {
+      "state": "washington_dc",
+      "stem": "generated.photos_v3_0580875",
+      "size": [
+        696,
+        441
+      ]
+    },
+    {
+      "state": "south_dakota",
+      "stem": "generated.photos_v3_0849186",
+      "size": [
+        795,
+        487
+      ]
+    },
+    {
+      "state": "south_dakota",
+      "stem": "generated.photos_v3_0259356",
+      "size": [
+        795,
+        487
+      ]
+    },
+    {
+      "state": "south_dakota",
+      "stem": "generated.photos_v3_0181350",
+      "size": [
+        795,
+        487
+      ]
+    },
+    {
+      "state": "south_dakota",
+      "stem": "generated.photos_v3_0095516",
+      "size": [
+        795,
+        487
+      ]
+    }
+  ]
+}

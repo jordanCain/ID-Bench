@@ -265,3 +265,29 @@ def crop_card(path: Path, *, use_v1: bool = False) -> CardCrop | None:
     except cv2.error as error:
         raise ValueError(f"Could not crop image: {path}") from error
     return CardCrop(encoded.tobytes(), box, (width, height), method)
+
+
+def rectify_card(path: Path, *, enhance: bool = False) -> bytes | None:
+    pixels = _read_photo(path)
+    corners = _find_card_corners(pixels)
+    if corners is None:
+        return None
+    # Include a small margin around rounded corners and imperfect boundaries.
+    middle = corners.mean(axis=0)
+    corners = middle + (corners - middle) * 1.025
+    out_width = 1500
+    out_height = round(out_width / CARD_ASPECT)
+    output = np.float32([[0, 0], [out_width - 1, 0], [out_width - 1, out_height - 1], [0, out_height - 1]])
+    matrix = cv2.getPerspectiveTransform(corners, output)
+    card = cv2.warpPerspective(
+        pixels, matrix, (out_width, out_height), flags=cv2.INTER_CUBIC,
+        borderMode=cv2.BORDER_REPLICATE,
+    )
+    gray = cv2.cvtColor(card, cv2.COLOR_BGR2GRAY)
+    if enhance:
+        gray = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(12, 8)).apply(gray)
+    bordered = cv2.copyMakeBorder(gray, 28, 28, 28, 28, cv2.BORDER_CONSTANT, value=255)
+    ok, encoded = cv2.imencode(".png", bordered)
+    if not ok:
+        raise ValueError(f"Could not encode rectified card: {path}")
+    return encoded.tobytes()
