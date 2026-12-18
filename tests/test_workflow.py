@@ -665,6 +665,10 @@ class ExtractionWorkflowTests(unittest.TestCase):
             self.assertEqual(summary.processed, [root / "cropped/card.json"])
             with self.assertRaisesRegex(ValueError, "different image input mode"):
                 extractText.extract_text_from_images(images, root / "cropped", chat_client=flaky_chat)
+            with self.assertRaisesRegex(ValueError, "different image input mode"):
+                extractText.extract_text_from_images(
+                    images, root / "cropped", chat_client=flaky_chat, crop_version="v1",
+                )
 
     def test_card_crop_uses_original_photo_when_no_outline_is_found(self) -> None:
         try:
@@ -682,12 +686,15 @@ class ExtractionWorkflowTests(unittest.TestCase):
                 self.assertEqual(kwargs["messages"][0]["images"], [str(image_path)])
                 return {"message": {"content": json.dumps(self.record)}}
 
-            with self.assertLogs(extractText.LOGGER, level="INFO") as captured:
-                summary = extractText.extract_text_from_images(
-                    images, root / "output", chat_client=fake_chat, crop_card=True,
-                )
-            self.assertEqual(summary.processed, [root / "output/card.json"])
-            self.assertTrue(any("no usable card outline" in line for line in captured.output))
+            for version in ("v0", "v1"):
+                with self.subTest(version=version):
+                    output = root / version
+                    with self.assertLogs(extractText.LOGGER, level="INFO") as captured:
+                        summary = extractText.extract_text_from_images(
+                            images, output, chat_client=fake_chat, crop_version=version,
+                        )
+                    self.assertEqual(summary.processed, [output / "card.json"])
+                    self.assertTrue(any("no usable card outline" in line for line in captured.output))
 
     def test_card_crop_preserves_pixels_and_angle(self) -> None:
         from io import BytesIO
@@ -711,6 +718,72 @@ class ExtractionWorkflowTests(unittest.TestCase):
             self.assertLess((right - left) * (bottom - top), photo.width * photo.height)
             with Image.open(BytesIO(crop.png)) as encoded:
                 self.assertEqual(encoded.tobytes(), photo.crop(crop.box).tobytes())
+
+    def test_v1_cli_crops_an_equal_luminance_color_boundary(self) -> None:
+        from io import BytesIO
+        from PIL import ImageDraw
+
+        try:
+            from ocr_preprocess import crop_card
+        except ImportError:
+            self.skipTest("OpenCV is required for card cropping")
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            images = root / "images"
+            images.mkdir()
+            source = images / "card.png"
+            photo = Image.new("RGB", (600, 480), (0, 0, 255))
+            ImageDraw.Draw(photo).rectangle((99, 112, 500, 367), fill=(97, 0, 0))
+            photo.save(source)
+            self.assertIsNone(crop_card(source))
+
+            def fake_chat(**kwargs):
+                payload, = kwargs["messages"][0]["images"]
+                with Image.open(BytesIO(payload)) as encoded:
+                    self.assertLess(encoded.width, photo.width)
+                    self.assertLess(encoded.height, photo.height)
+                    self.assertEqual(encoded.getpixel((encoded.width // 2, encoded.height // 2)), (97, 0, 0))
+                return {"message": {"content": json.dumps(self.record)}}
+
+            args = ["--input-dir", str(images), "--output-dir", str(root / "results"), "--crop-card-v1"]
+            with patch("extractText.ollama.Client") as client:
+                client.return_value.chat.side_effect = fake_chat
+                with self.assertLogs(extractText.LOGGER, level="INFO") as captured:
+                    self.assertEqual(extractText.main(args), 0)
+                    self.assertEqual(extractText.main(args), 0)
+                client.return_value.chat.assert_called_once()
+            self.assertTrue(any("method=color-contour" in line for line in captured.output))
+
+    def test_v1_uses_broken_border_lines_only_at_plausible_card_proportions(self) -> None:
+        from PIL import ImageDraw
+
+        try:
+            from ocr_preprocess import crop_card
+        except ImportError:
+            self.skipTest("OpenCV is required for card cropping")
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            source = Path(temporary_directory) / "card.png"
+            for bottom_edge, expected in ((367, True), (312, False)):
+                with self.subTest(bottom_edge=bottom_edge):
+                    photo = Image.new("RGB", (600, 480), "#747474")
+                    draw = ImageDraw.Draw(photo)
+                    for y in (112, bottom_edge):
+                        draw.line(((99, y), (284, y)), fill="white", width=2)
+                        draw.line(((302, y), (500, y)), fill="white", width=2)
+                    middle = (112 + bottom_edge) // 2
+                    for x in (99, 500):
+                        draw.line(((x, 112), (x, middle - 9)), fill="white", width=2)
+                        draw.line(((x, middle + 9), (x, bottom_edge)), fill="white", width=2)
+                    photo.save(source)
+
+                    crop = crop_card(source, use_v1=True)
+                    if expected:
+                        self.assertIsNotNone(crop)
+                        self.assertEqual(crop.method, "border-lines")
+                        left, top, right, bottom = crop.box
+                        self.assertTrue(left <= 99 < 500 < right and top <= 112 < bottom_edge < bottom)
+                    else:
+                        self.assertIsNone(crop)
 
     def test_records_timeout_after_retry_is_exhausted(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:

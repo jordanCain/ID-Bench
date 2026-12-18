@@ -8,6 +8,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from collections.abc import Callable, Mapping, Sequence
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -118,11 +119,16 @@ def _log_response_metrics(
         )
 
 
-def _configure_image_input(output_dir: Path, *, crop_card: bool) -> None:
+def _configure_image_input(output_dir: Path, *, crop_version: str | None) -> None:
     manifest = output_dir / ".image-input"
-    settings = {"mode": "card-crop-v1" if crop_card else "original"}
+    settings = {"mode": "original"}
+    if crop_version == "v0":
+        # The published v0 runs used this marker before the cropper was named v0.
+        settings = {"mode": "card-crop-v1"}
+    elif crop_version == "v1":
+        settings = {"mode": "card-crop", "version": "v1"}
     if not manifest.exists():
-        if crop_card and any(output_dir.rglob("*.json")) and not manifest.exists():
+        if crop_version and any(output_dir.rglob("*.json")) and not manifest.exists():
             raise ValueError("Use a new output directory when enabling card cropping.")
         try:
             _write_json(manifest, settings, replace=False)
@@ -151,6 +157,7 @@ def extract_text_from_images(
     presets: Sequence[str] | None = None,
     workers: int = 1,
     crop_card: bool = False,
+    crop_version: str | None = None,
 ) -> ExtractionSummary:
     """Extract records while mirroring the input directory structure.
 
@@ -166,8 +173,9 @@ def extract_text_from_images(
     controls the Ollama HTTP timeout in seconds, and ``request_retries`` controls
     how many times a timed-out request is retried. ``workers`` controls concurrent
     image requests; one is the conservative default and higher values should be
-    benchmarked against the Ollama host. When ``crop_card`` is enabled, each
-    worker tries an outline-based crop before submitting the image.
+    benchmarked against the Ollama host. Use ``crop_version`` to select ``v0``
+    or ``v1`` cropping before each request. ``crop_card=True`` selects v0
+    when no version is supplied.
     """
     input_path = Path(input_dir)
     output_path = Path(output_dir)
@@ -183,13 +191,18 @@ def extract_text_from_images(
         raise ValueError("request_retries must be zero or greater")
     if workers <= 0:
         raise ValueError("workers must be greater than zero")
+    if crop_version not in (None, "v0", "v1"):
+        raise ValueError("Crop version must be v0 or v1.")
+    crop_version = crop_version or ("v0" if crop_card else None)
     prepare_crop = None
-    if crop_card:
+    if crop_version:
         try:
             from ocr_preprocess import crop_card as prepare_crop
         except ImportError as error:
-            raise ValueError("Install opencv-python-headless to use --crop-card.") from error
-    _configure_image_input(output_path, crop_card=crop_card)
+            raise ValueError("Install opencv-python-headless to use card cropping.") from error
+        if crop_version == "v1":
+            prepare_crop = partial(prepare_crop, use_v1=True)
+    _configure_image_input(output_path, crop_version=crop_version)
 
     selected_states = _normalized_selection(states, "state")
     selected_backgrounds = _normalized_selection(backgrounds, "background")
@@ -308,8 +321,8 @@ def extract_text_from_images(
                     request_image = crop.png
                     input_bytes = len(crop.png)
                     LOGGER.info(
-                        "Card crop for %s: applied in %.3fs (box=%s source_size=%s)",
-                        image_path, crop_seconds, crop.box, crop.source_size,
+                        "Card crop for %s: applied in %.3fs (box=%s source_size=%s) method=%s",
+                        image_path, crop_seconds, crop.box, crop.source_size, crop.method,
                     )
 
             request_kwargs: dict[str, Any] = {
@@ -444,10 +457,20 @@ def _build_argument_parser() -> argparse.ArgumentParser:
         default=DEFAULT_MODEL_NAME,
         help=f"Ollama model name (default: {DEFAULT_MODEL_NAME})",
     )
-    parser.add_argument(
+    cropping = parser.add_mutually_exclusive_group()
+    cropping.add_argument(
         "--crop-card",
-        action="store_true",
-        help="Crop around the detected card outline in each image before sending it to Ollama",
+        dest="crop_version",
+        action="store_const",
+        const="v0",
+        help="Use the v0 grayscale contour crop before sending each image to Ollama",
+    )
+    cropping.add_argument(
+        "--crop-card-v1",
+        dest="crop_version",
+        action="store_const",
+        const="v1",
+        help="Use the v1 color contour and border line crop before sending each image to Ollama",
     )
     parser.add_argument(
         "--ollama-host",
@@ -551,7 +574,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         states=args.states,
         backgrounds=args.backgrounds,
         presets=args.presets,
-        crop_card=args.crop_card,
+        crop_version=args.crop_version,
     )
     LOGGER.info(
         "Processed %d, skipped %d, failed %d",
