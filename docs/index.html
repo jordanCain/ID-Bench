@@ -92,9 +92,9 @@
         </thead>
         <tbody id="crop-results"></tbody>
       </table>
-      <noscript><p>Gemma 4 12B with card crop v0 scored 90.21% field accuracy, 86.86% weighted accuracy, and 29.57% perfect records. The earlier full-image MLX run scored 93.82%, 92.06%, and 46.47%, respectively.</p></noscript>
-      <p class="note" id="crop-comparison-note">The v0 run used <code>gemma4:12b</code> in Ollama. The earlier full-image run used <code>gemma4:12b-mlx</code>.</p>
-      <p class="note"><strong>Preprocessing is evolving.</strong> This run establishes the first reference point for card cropping. The next experiment will compare full images, v0 crops, and crops from known card boundaries using the same model build and settings.</p>
+      <noscript><p>Gemma 4 12B MLX with card crop v0 scored 94.25% field accuracy, 92.47% weighted accuracy, and 48.23% perfect records. The earlier full-image MLX run scored 93.82%, 92.06%, and 46.47%, respectively.</p></noscript>
+      <p class="note" id="crop-comparison-note">Both runs used the Ollama tag <code>gemma4:12b-mlx</code>. The archived full-image run identifies the model by tag only. Field accuracy rose by 0.72 percentage points on images that received a crop and fell by 0.25 points on images that used the full image in both runs.</p>
+      <p class="note"><strong>Preprocessing is evolving.</strong> This run establishes the first reference point for card cropping. The next experiment will compare full images, v0 crops, and crops from known card boundaries using a pinned model revision and identical settings.</p>
       <p class="note"><a href="https://github.com/jordanCain/ID-Bench#crop-each-card-before-model-extraction">Run card cropping locally</a></p>
     </section>
 

@@ -20,7 +20,7 @@ const BENCHMARK = {
     {"id": "e2b", "field": [19615, 26880], "weighted": [32181, 46080], "record": [0, 2400]},
     {"id": "qwen35_4b_mlx", "field": [17824, 26880], "weighted": [28070, 46080], "record": [59, 2400]}
   ],
-  "cardCropV0": {"label": "Gemma 4 12B · Card crop v0", "family": "gemma", "field": [30310, 33600], "weighted": [50032, 57600], "record": [887, 3000]},
+  "cardCropV0": {"label": "Gemma 4 12B MLX · Card crop v0", "family": "gemma", "field": [31667, 33600], "weighted": [53261, 57600], "record": [1447, 3000]},
   "breakdown": {
     "field": {
       "name": [[1976, 3000], [1370, 3000], [562, 3000], [531, 3000], [723, 3000], [1, 3000], [404, 3000]],
