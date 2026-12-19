@@ -44,7 +44,7 @@
       <h2 id="ocr-title">Tesseract and vision models</h2>
       <p class="metadata" id="ocr-sample">Same 2,400 images from 80 synthetic cards · Scoring rule 1.0</p>
       <p class="note" id="ocr-method"><strong>OCR preprocessing.</strong> The Tesseract 5.5.5 pipeline identifies the layout from the photo, corrects perspective, and crops the card and individual fields before reading them. Its ten layout templates were built from 20 development cards.</p>
-      <p class="note" id="ocr-tuning">Earlier results on these images informed Tesseract’s perspective correction. The Gemma crop v0 row uses the <a href="#card-cropping">card cropping pipeline</a>. The other vision-model runs used the full photos.</p>
+      <p class="note" id="ocr-tuning">Earlier results on these images informed Tesseract’s perspective correction. The Gemma crop v0 and v1 rows use the <a href="#card-cropping">card cropping pipelines</a>. The other vision-model runs used the full photos.</p>
       <table class="results-table comparison-table" aria-labelledby="ocr-title" aria-describedby="ocr-sample ocr-method ocr-tuning">
         <thead>
           <tr>
@@ -56,7 +56,7 @@
         </thead>
         <tbody id="ocr-results"></tbody>
       </table>
-      <noscript><p>Tesseract with layout preprocessing scored 95.31% field accuracy and 61.88% perfect records. Gemma 4 12B MLX scored 94.28% and 48.33% with crop v0, and 93.74% and 46.29% with full photos. Enable JavaScript to see the full comparison.</p></noscript>
+      <noscript><p>Tesseract with layout preprocessing scored 95.31% field accuracy and 61.88% perfect records. Gemma 4 12B MLX scored 94.28% and 48.33% with crop v0, 94.22% and 47.83% with crop v1, and 93.74% and 46.29% with full photos. Enable JavaScript to see the full comparison.</p></noscript>
     </section>
 
     <section id="results" aria-labelledby="results-title">
@@ -79,8 +79,8 @@
 
     <section id="card-cropping" aria-labelledby="crop-title">
       <h2 id="crop-title">Card cropping before vision-model extraction</h2>
-      <p class="metadata" id="crop-sample">Same 3,000 images · Scoring rule 1.0 · v0 completed <time datetime="2026-12-17">December 17, 2026</time></p>
-      <p class="note" id="crop-method">For each request, v0 looks for the card outline and sends a padded crop at the original angle. It uses image geometry alone. It applied a crop to 2,103 images (70.1%) and sent the full image for the other 897. Marble counter and floor accounted for 787 fallbacks.</p>
+      <p class="metadata" id="crop-sample">Same 3,000 images · Scoring rule 1.0 · v1 completed <time datetime="2026-12-18">December 18, 2026</time></p>
+      <p class="note" id="crop-method">V0 finds the card contour in grayscale. V1 starts with color contours, checks grayscale when the color boundary is weak, and can fit four independent border lines. Both versions send a padded crop at the original angle or use the full photo when they find no reliable outline.</p>
       <table class="results-table comparison-table" aria-labelledby="crop-title" aria-describedby="crop-sample crop-method crop-comparison-note">
         <thead>
           <tr>
@@ -92,9 +92,28 @@
         </thead>
         <tbody id="crop-results"></tbody>
       </table>
-      <noscript><p>Gemma 4 12B MLX with card crop v0 scored 94.25% field accuracy, 92.47% weighted accuracy, and 48.23% perfect records. The earlier full-image MLX run scored 93.82%, 92.06%, and 46.47%, respectively.</p></noscript>
-      <p class="note" id="crop-comparison-note">Both runs used the Ollama tag <code>gemma4:12b-mlx</code>. The archived full-image run identifies the model by tag only. Field accuracy rose by 0.72 percentage points on images that received a crop and fell by 0.25 points on images that used the full image in both runs.</p>
-      <p class="note"><strong>Preprocessing is evolving.</strong> This run establishes the first reference point for card cropping. The next experiment will compare full images, v0 crops, and crops from known card boundaries using a pinned model revision and identical settings.</p>
+      <noscript><p>Gemma 4 12B MLX scored 94.29% field accuracy, 92.51% weighted accuracy, and 48.03% perfect records with crop v1. Crop v0 scored 94.25%, 92.47%, and 48.23%. The earlier full-image run scored 93.82%, 92.06%, and 46.47%.</p></noscript>
+      <p class="note" id="crop-comparison-note">Crop v0 and v1 used the same pinned <code>gemma4:12b-mlx</code> model and inference settings. The archived full-image run identifies the model by tag only.</p>
+      <p class="note"><strong>Crop coverage rose from 70.1% to 88.2%.</strong> V1 cropped 544 more photos, got 13 more fields right, and produced six fewer perfect records. The field accuracy change was +0.04 percentage points, with an exploratory 95% interval of −0.15 to +0.23 points from resampling whole cards within jurisdictions.</p>
+      <p class="note">Field accuracy rose from 93.50% to 94.09% on the 544 newly cropped photos. Across all floor photos, field accuracy improved by 0.59 percentage points. On marble, v1 cropped 339 more photos and field accuracy changed by −0.02 points.</p>
+      <details class="note">
+        <summary id="crop-surfaces-title">Crop results by surface</summary>
+        <table class="results-table comparison-table" aria-labelledby="crop-surfaces-title">
+          <caption>V0 → v1 on the same 500 photos per surface.</caption>
+          <thead>
+            <tr><th scope="col">Surface</th><th scope="col">Crops applied</th><th scope="col">Field accuracy</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Counter</th><td>490 → 500</td><td>95.07% → 95.20%</td></tr>
+            <tr><th scope="row">Floor</th><td>115 → 236</td><td>93.89% → 94.48%</td></tr>
+            <tr><th scope="row">Marble counter</th><td>98 → 437</td><td>94.14% → 94.12%</td></tr>
+            <tr><th scope="row">Red fabric</th><td>498 → 500</td><td>94.86% → 94.88%</td></tr>
+            <tr><th scope="row">Wood slab</th><td>466 → 484</td><td>93.71% → 93.62%</td></tr>
+            <tr><th scope="row">Wood table</th><td>436 → 490</td><td>93.80% → 93.41%</td></tr>
+          </tbody>
+        </table>
+      </details>
+      <p class="note"><strong>Preprocessing is evolving.</strong> A planned comparison will use crops from known card boundaries to measure how much better localization can improve extraction.</p>
       <p class="note"><a href="https://github.com/jordanCain/ID-Bench#crop-each-card-before-model-extraction">Run card cropping locally</a></p>
     </section>
 

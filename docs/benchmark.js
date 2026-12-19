@@ -13,6 +13,7 @@ const BENCHMARK = {
   "ocrComparison": [
     {"label": "Tesseract + layout", "field": [25618, 26880], "weighted": [43676, 46080], "record": [1485, 2400]},
     {"label": "Gemma 4 12B MLX · Card crop v0", "field": [25343, 26880], "weighted": [42635, 46080], "record": [1160, 2400]},
+    {"label": "Gemma 4 12B MLX · Card crop v1", "field": [25325, 26880], "weighted": [42585, 46080], "record": [1148, 2400]},
     {"id": "twelveb", "label": "Gemma 4 12B MLX · Full image", "field": [25198, 26880], "weighted": [42414, 46080], "record": [1111, 2400]},
     {"id": "gemma4_31b_q4km", "field": [24503, 26880], "weighted": [40393, 46080], "record": [676, 2400]},
     {"id": "qwen35_35b_a3b_q4km", "field": [23259, 26880], "weighted": [37579, 46080], "record": [221, 2400]},
@@ -22,6 +23,7 @@ const BENCHMARK = {
     {"id": "qwen35_4b_mlx", "field": [17824, 26880], "weighted": [28070, 46080], "record": [59, 2400]}
   ],
   "cardCropV0": {"label": "Gemma 4 12B MLX · Card crop v0", "family": "gemma", "field": [31667, 33600], "weighted": [53261, 57600], "record": [1447, 3000]},
+  "cardCropV1": {"label": "Gemma 4 12B MLX · Card crop v1", "family": "gemma", "field": [31680, 33600], "weighted": [53284, 57600], "record": [1441, 3000]},
   "breakdown": {
     "field": {
       "name": [[1976, 3000], [1370, 3000], [562, 3000], [531, 3000], [723, 3000], [1, 3000], [404, 3000]],

@@ -112,6 +112,7 @@ const fullImageGemma = BENCHMARK.models.find(({ id }) => id === 'twelveb');
 showResults([
   { ...fullImageGemma, label: 'Gemma 4 12B MLX · Full image' },
   BENCHMARK.cardCropV0,
+  BENCHMARK.cardCropV1,
 ], 'crop-results');
 addModelHeadings();
 showBreakdown(groupPicker.value);
